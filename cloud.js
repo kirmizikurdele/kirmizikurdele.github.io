@@ -206,6 +206,24 @@ function draw(){
   if(id=='profil')avatarUI();
   applyKurum();rightPanel();
 }
+function uploadAvatar(d){toast('Fotoğraf kontrol ediliyor…');KK.sb.functions.invoke('gorsel-ekle',{body:{kind:'avatar',img:d}}).then(async function(r){var o=r.data;if(r.error&&r.error.context&&r.error.context.json){try{o=await r.error.context.json();}catch(_e){}}if(o&&o.status=='ok'){C.av=C.av||{};C.av[me()]=d;window.route();toast('Profil fotoğrafın güncellendi.');}else if(o&&o.status=='rejected'){toast(o.unchecked?'Fotoğraf şu an kontrol edilemedi, tekrar dene.':'Bu fotoğraf uygun bulunmadı.');}else toast('Fotoğraf yüklenemedi.');},function(){toast('Fotoğraf yüklenemedi.');});}
+function cropAvatar(im,done){
+  var P=260,base=P/Math.min(im.width,im.height),z=1,ox=0,oy=0;
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:16px;max-width:320px;width:100%;text-align:center"><h3 style="margin:0 0 4px">Fotoğrafı ayarla</h3><div class="small" style="margin-bottom:10px">Sürükleyerek yüzünü ortala, kaydırıcıyla yakınlaştır.</div><canvas id="cr_c" width="'+P+'" height="'+P+'" style="border-radius:50%;touch-action:none;cursor:grab;background:#eee;max-width:100%"></canvas><input type="range" id="cr_z" min="1" max="3" step="0.01" value="1" style="width:100%;margin:12px 0"><div style="display:flex;gap:8px;justify-content:center"><button type="button" class="btn ghost" id="cr_x">Vazgeç</button><button type="button" class="btn" id="cr_s">Kaydet</button></div></div>';
+  document.body.appendChild(ov);
+  var cv=ov.querySelector('#cr_c'),g=cv.getContext('2d');
+  function clamp(){var w=im.width*base*z,h=im.height*base*z;var mx=Math.max(0,(w-P)/2),my=Math.max(0,(h-P)/2);ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));}
+  function draw0(){clamp();var w=im.width*base*z,h=im.height*base*z;g.fillStyle='#eee';g.fillRect(0,0,P,P);g.drawImage(im,(P-w)/2+ox,(P-h)/2+oy,w,h);}
+  draw0();
+  var drag=null;
+  cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var k=P/cv.getBoundingClientRect().width;ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;draw0();});
+  cv.addEventListener('pointerup',function(){drag=null;cv.style.cursor='grab';});
+  ov.querySelector('#cr_z').addEventListener('input',function(e){z=parseFloat(e.target.value);draw0();});
+  ov.querySelector('#cr_x').addEventListener('click',function(){ov.remove();});
+  ov.querySelector('#cr_s').addEventListener('click',function(){var o=document.createElement('canvas');o.width=192;o.height=192;var k=192/P,w=im.width*base*z*k,h=im.height*base*z*k,x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,192,192);x.drawImage(im,(192-w)/2+ox*k,(192-h)/2+oy*k,w,h);ov.remove();done(o.toDataURL('image/jpeg',0.8));});
+}
 function avatarUI(){var t=document.querySelector('#col .top .av');if(!t||document.getElementById('avin'))return;var a=C.av&&C.av[me()];var w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px';t.parentNode.insertBefore(w,t);t.style.cssText+=';padding:0;overflow:hidden';if(a&&/^data:image\/jpeg;base64,/.test(a)){t.innerHTML='<img src="'+a+'" alt="" style="width:100%;height:100%;object-fit:cover">';}w.appendChild(t);var l=document.createElement('label');l.className='small';l.style.cssText='cursor:pointer;color:var(--red,#b3122b);text-decoration:underline';l.innerHTML='Fotoğraf değiştir<input type="file" id="avin" accept="image/*" style="display:none">';w.appendChild(l);}
 function bookTweaks(){
   var nid=+hash().replace('kitap-',''),uuid=KK.map&&KK.map[nid];if(!uuid)return;
@@ -282,5 +300,5 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){if(!on())return;if(e.target&&e.target.id=='aq'){e.stopImmediatePropagation();var r=$$('ares');if(r)r.innerHTML=searchHTML(e.target.value);}},true);
 document.addEventListener('keydown',function(e){if(!on()||e.key!='Enter')return;var i=e.target&&e.target.id;
   if(i&&i.indexOf('ci_')==0){e.preventDefault();act('csend',i.slice(3),null);}else if(i=='mi'){e.preventDefault();act('msend',null,null);}},true);
-document.addEventListener('change',function(e){if(!on())return;var t=e.target;if(t&&t.id=='avin'&&t.files[0]){var f=t.files[0];var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var S0=192,s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2,cv=document.createElement('canvas');cv.width=S0;cv.height=S0;cv.getContext('2d').drawImage(im,sx,sy,s,s,0,0,S0,S0);var d=cv.toDataURL('image/jpeg',0.8);toast('Fotoğraf kontrol ediliyor…');KK.sb.functions.invoke('gorsel-ekle',{body:{kind:'avatar',img:d}}).then(async function(r){var o=r.data;if(r.error&&r.error.context&&r.error.context.json){try{o=await r.error.context.json();}catch(_e){}}if(o&&o.status=='ok'){C.av=C.av||{};C.av[me()]=d;window.route();toast('Profil fotoğrafın güncellendi.');}else if(o&&o.status=='rejected'){toast(o.unchecked?'Fotoğraf şu an kontrol edilemedi, tekrar dene.':'Bu fotoğraf uygun bulunmadı.');}else toast('Fotoğraf yüklenemedi.');},function(){toast('Fotoğraf yüklenemedi.');});};im.onerror=function(){toast('Fotoğraf okunamadı.');};im.src=rd.result;};rd.readAsDataURL(f);return;}if(t&&t.id=='rf2'&&t.files[0]){shrink(t.files[0],function(d){UI.img=d;var p=$$('rp2');if(p)p.innerHTML='<img src="'+d+'" alt="" style="max-width:100%;border-radius:4px;margin-bottom:8px">';});}},true);
+document.addEventListener('change',function(e){if(!on())return;var t=e.target;if(t&&t.id=='avin'&&t.files[0]){var f=t.files[0];var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){cropAvatar(im,uploadAvatar);t.value='';};im.onerror=function(){toast('Fotoğraf okunamadı.');};im.src=rd.result;};rd.readAsDataURL(f);return;}if(t&&t.id=='rf2'&&t.files[0]){shrink(t.files[0],function(d){UI.img=d;var p=$$('rp2');if(p)p.innerHTML='<img src="'+d+'" alt="" style="max-width:100%;border-radius:4px;margin-bottom:8px">';});}},true);
 })();
