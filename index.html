@@ -6,7 +6,7 @@
 <title>Kırmızı Kurdele</title>
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Nunito:wght@400;600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#FFFDF4;--card:#FFFEF8;--ink:#1F3A93;--ink2:#6B76A8;--line:#E8E2C8;--red:#D62839;--rule:#EAEEF9;--serif:'Lora',Georgia,serif;--sans:'Nunito',system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -86,7 +86,7 @@ textarea{min-height:90px;resize:vertical}
 #bottom button.on{color:var(--red)}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1F3A93"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1F3A93"><link rel="apple-touch-icon" href="icon-192.png"><style>.imza{text-align:center;margin:18px 0 6px;font-family:Montserrat,Nunito,sans-serif;font-weight:600;line-height:1.6}.imza i{display:block;font-style:normal;font-size:7px;letter-spacing:.38em;color:#b8847a;font-weight:500}.imza b{display:block;font-size:10.5px;letter-spacing:.34em;background:linear-gradient(120deg,#9c5f55,#e8b4a0 45%,#b87468 70%,#f0c8b6);-webkit-background-clip:text;background-clip:text;color:transparent}</style></head>
 <body>
 
 <section id="login">
@@ -99,7 +99,7 @@ textarea{min-height:90px;resize:vertical}
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.7 2.3-7.7 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
       Google ile devam et
     </button>
-    <p class="small" style="margin:14px 0 0">Önizleme sürümü: düğme sizi örnek hesapla içeri alır, gerçek giriş sonraki aşamada bağlanacak.</p>
+    <p class="small" style="margin:14px 0 0">Önizleme sürümü: düğme sizi örnek hesapla içeri alır, gerçek giriş sonraki aşamada bağlanacak.</p><div class="imza"><i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b></div>
   </div>
 </section>
 
@@ -254,5 +254,5 @@ var sy=el.getAttribute('data-say');if(sy){toast(sy=='sikayet'?'Önizlemede şik�
 window.addEventListener('hashchange',route);
 route();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script></body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script><script>(function(){var a=document.getElementById('side');if(!a)return;function put(){if(!a.querySelector('.imza')){var d=document.createElement('div');d.className='imza';d.innerHTML='<i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b>';a.appendChild(d);}}put();new MutationObserver(put).observe(a,{childList:true});})();</script></body>
 </html>
