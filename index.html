@@ -465,7 +465,7 @@ if(a=='repsend'){var p=S.posts&&S.posts[S.tab][RI];if(p){var sk=ld('sik',{}),k2=
 window.__kk={addBook:addBook};
 document.addEventListener('input',function(e){var t=e.target;if(t.id=='kq'){VS.q=t.value;var g=$('kgrid');if(g)g.innerHTML=gridHTML();}else if(t.id=='aq')aresult(t.value.trim());});
 document.addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target.id=='a_q'){e.preventDefault();doSearch();}});
-document.addEventListener('change',function(e){var t=e.target;if(t.id=='a_f'&&t.files[0]){var rd=new FileReader();rd.onload=function(){var rows=parseCSV(String(rd.result));AM.csv=mapCSV(rows);AM.msg=AM.csv.length?'':'Bu dosyada kitap bulunamadı. Başlık satırını kontrol et.';renderAdd();};rd.readAsText(t.files[0]);}
+document.addEventListener('change',function(e){var t=e.target;if(t.id=='pimg'){KK.img='';var pv=document.getElementById('pprev');if(pv)pv.innerHTML='';var f=t.files&&t.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Lütfen bir fotoğraf seç.');return;}var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,sc=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);var q=0.72,d=cv.toDataURL('image/jpeg',q);while(d.length>380000&&q>0.3){q-=0.1;d=cv.toDataURL('image/jpeg',q);}if(d.length>390000){toast('Fotoğraf çok büyük.');return;}KK.img=d;var pv2=document.getElementById('pprev');if(pv2)pv2.innerHTML='<img src="'+d+'" alt="" style="height:44px;border-radius:6px;vertical-align:middle"> <button type="button" class="link" id="pclr">Kaldır</button>';};im.onerror=function(){toast('Fotoğraf okunamadı.');};im.src=r.result;};r.readAsDataURL(f);return;}if(t.id=='a_f'&&t.files[0]){var rd=new FileReader();rd.onload=function(){var rows=parseCSV(String(rd.result));AM.csv=mapCSV(rows);AM.msg=AM.csv.length?'':'Bu dosyada kitap bulunamadı. Başlık satırını kontrol et.';renderAdd();};rd.readAsText(t.files[0]);}
 if(t.id=='r_f'&&t.files[0]){shrink(t.files[0],function(d){ET.img=d;var p=$('r_p');if(p)p.innerHTML='<img src="'+d+'" alt="" style="max-width:100%;border-radius:4px;margin-bottom:8px">';});}});
 route();
 })();
@@ -518,11 +518,11 @@ closeModal();window.route();toast(rows.length?rows.length+' kitap aktarıldı.':
 function offerMigrate(){if(KK.offered||flagged()||!localBooks().length)return;KK.offered=true;
 modal('<div class="card"><h3 style="margin-bottom:8px">Yerel kitaplarını aktar</h3><div class="small" style="margin-bottom:12px">Bu cihazda '+localBooks().length+' kitap kayıtlı. Hesabına yüklersek her cihazdan ulaşabilirsin.</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-k="later">Şimdi değil</button><button class="btn ghost" data-k="nomig">Gerek yok</button><button class="btn" data-k="mig">Hesabıma aktar</button></div></div>');}
 // ---------- Gönderiler
-async function loadPosts(){var r=await KK.sb.from('posts').select('id,user_id,body,created_at').eq('status','published').order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;
+async function loadPosts(){var r=await KK.sb.from('posts').select('id,user_id,body,created_at,img').eq('status','published').order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;
 var rows=r.data||[],ids={},u=[];rows.forEach(function(x){if(!ids[x.user_id]){ids[x.user_id]=1;u.push(x.user_id);}});
 var names={};if(u.length){var pr=await KK.sb.from('profiles').select('id,display_name').in('id',u);if(!pr.error)(pr.data||[]).forEach(function(p){names[p.id]=p.display_name;});}
 var old={};((S.posts&&S.posts.own)||[]).forEach(function(p){if(p.pid)old[p.pid]=p;});
-S.posts={own:rows.map(function(x){var o=old[x.id]||{};return{pid:x.id,uid:x.user_id,n:names[x.user_id]||'Okur',t:trTime(x.created_at),x:String(x.body||''),b:-1,l:0,r:0,liked:o.liked,saved:o.saved};}),fol:[]};
+S.posts={own:rows.map(function(x){var o=old[x.id]||{};return{pid:x.id,uid:x.user_id,n:names[x.user_id]||'Okur',t:trTime(x.created_at),x:String(x.body||''),im:x.img||'',b:-1,l:0,r:0,liked:o.liked,saved:o.saved};}),fol:[]};
 if(S.tab=='fol')S.tab='own';}
 async function publish(text,fromModal){if(KK.posting)return;KK.posting=true;
 try{var r=await KK.sb.functions.invoke('gonderi-ekle',{body:{body:text}});
@@ -530,8 +530,9 @@ var d=r.data;if(r.error&&r.error.context&&r.error.context.json){try{d=await r.er
 if(!d||d.error)throw new Error((d&&d.error)||'x');
 if(d.status=='rejected'){if(fromModal)closeModal();toast('Gönderin yayınlanmadı: '+(d.reason||'topluluk kurallarına uygun değil')+'.');return;}
 if(!S.posts)S.posts={own:[],fol:[]};
-S.posts.own.unshift({pid:d.id,uid:KK.user.id,n:KK.name,t:'şimdi',x:text,b:-1,l:0,r:0});S.tab='own';
-if(fromModal)closeModal();window.route();toast('Gönderi paylaşıldı.');}
+var im='',imMsg='';if(KK.img){try{var r2=await KK.sb.functions.invoke('gorsel-ekle',{body:{post_id:d.id,img:KK.img}});var d2=r2.data;if(r2.error&&r2.error.context&&r2.error.context.json){try{d2=await r2.error.context.json();}catch(_e){}}if(d2&&d2.status=='ok')im=KK.img;else imMsg=(d2&&d2.status=='rejected')?(d2.unchecked?'Fotoğraf şu an kontrol edilemedi, gönderin fotoğrafsız yayınlandı.':'Fotoğraf uygun bulunmadı, gönderin fotoğrafsız yayınlandı.'):'Fotoğraf yüklenemedi, gönderin fotoğrafsız yayınlandı.';}catch(_e2){imMsg='Fotoğraf yüklenemedi, gönderin fotoğrafsız yayınlandı.';}KK.img='';}
+S.posts.own.unshift({pid:d.id,uid:KK.user.id,n:KK.name,t:'şimdi',x:text,im:im,b:-1,l:0,r:0});S.tab='own';
+if(fromModal)closeModal();window.route();toast(imMsg||'Gönderi paylaşıldı.');}
 catch(e){toast('Gönderi paylaşılamadı. Biraz sonra tekrar dene.');}
 finally{KK.posting=false;}}
 async function sendReport(){var p=S.posts&&S.posts.own&&S.posts.own[KK.ri];if(!p||!p.pid){closeModal();return;}
@@ -582,11 +583,11 @@ catch(e){msg('Doğrulanamadı. İnternet bağlantını kontrol et.');}}
 var _akis=window.akis;
 window.akis=function(){var h=_akis();
 if(KK.on()){h=h.replace(/<button class="chip[^"]*" data-tab="fol">[^<]*<\/button>/,function(){return '<button class="chip" id="rfr" style="margin-left:auto">Yenile</button>';});
-h=h.replace('<div style="text-align:right;margin-top:8px"><button class="btn" id="qpost">Paylaş</button></div>',function(){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span class="small">Gönderiler, 3 şikâyette otomatik gizlenir.</span><button class="btn" id="qpost">Paylaş</button></div>';});}
+h=h.replace('<div style="text-align:right;margin-top:8px"><button class="btn" id="qpost">Paylaş</button></div>',function(){return '<div style="margin-top:8px"><label class="btn ghost" style="display:inline-block;cursor:pointer;padding:6px 12px">📷 Fotoğraf ekle<input type="file" id="pimg" accept="image/*" style="display:none"></label> <span id="pprev"></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span class="small">Gönderiler, 3 şikâyette otomatik gizlenir.</span><button class="btn" id="qpost">Paylaş</button></div>';});}
 else if(KK.sb){h=h.replace('<div class="card" style="margin-bottom:14px"><textarea',function(){return '<div class="small" style="margin-bottom:10px">Örnek hesaptasın; gönderilerin yalnızca bu cihazda kalır. <button class="link" data-k="login">Giriş yap</button></div><div class="card" style="margin-bottom:14px"><textarea';});}
 return h;};
 var _om=window.openModal;
-window.openModal=function(){_om();if(KK.on()){var ta=$('mq');if(ta)ta.insertAdjacentHTML('afterend','<div class="small" style="margin-top:6px">Gönderiler, 3 şikâyette otomatik gizlenir.</div>');}};
+window.openModal=function(){_om();if(KK.on()){var ta=$('mq');if(ta)ta.insertAdjacentHTML('afterend','<div style="margin-top:8px"><label class="btn ghost" style="display:inline-block;cursor:pointer;padding:6px 12px">📷 Fotoğraf ekle<input type="file" id="pimg" accept="image/*" style="display:none"></label> <span id="pprev"></span></div><div class="small" style="margin-top:6px">Gönderiler, 3 şikâyette otomatik gizlenir.</div>');}};
 var _ay=window.ayarlar;
 window.ayarlar=function(){var h=_ay();
 if(KK.on())h+='<div class="card" style="margin-top:12px"><h3 style="font-size:17px;margin-bottom:8px">Hesap</h3><div class="small" style="margin:6px 0 10px">'+esc(KK.user.email||'')+' ile giriş yapıldı.</div><button class="btn ghost" data-k="sout">Çıkış yap</button></div>';
@@ -605,6 +606,7 @@ if(a=='nomig'){setFlag();closeModal();window.route();return;}
 if(a=='later'){closeModal();return;}
 if(a=='dnok'){var v=validName(($('dn')||{}).value);if(!v){var m=$('dnm');if(m)m.textContent='Görünen ad 2–40 karakter olmalı.';return;}var f=KK._dn;KK._dn=null;if(f)f(v);return;}}
 var b=t.closest('button');
+if(b&&b.id=='pclr'){KK.img='';var pv3=document.getElementById('pprev');if(pv3)pv3.innerHTML='';var pi=document.getElementById('pimg');if(pi)pi.value='';return;}
 if(b&&b.id=='gg'){google();return;}
 if(b&&b.id=='rfr'){refresh(false);return;}
 if(b&&(b.id=='qpost'||b.id=='mp')){var ta=$(b.id=='qpost'?'q':'mq'),v2=ta?ta.value.trim():'';if(!v2)return;
@@ -629,6 +631,6 @@ try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
-<script src="cloud.js?v=2"></script>
+<script src="cloud.js?v=3"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script><script>(function(){var a=document.getElementById('side');if(!a)return;function put(){if(!a.querySelector('.imza')){var d=document.createElement('div');d.className='imza';d.innerHTML='<i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b>';a.appendChild(d);}}put();new MutationObserver(put).observe(a,{childList:true});})();</script></body>
 </html>
