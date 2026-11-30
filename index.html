@@ -518,10 +518,12 @@ var old={};((S.posts&&S.posts.own)||[]).forEach(function(p){if(p.pid)old[p.pid]=
 S.posts={own:rows.map(function(x){var o=old[x.id]||{};return{pid:x.id,uid:x.user_id,n:names[x.user_id]||'Okur',t:trTime(x.created_at),x:String(x.body||''),b:-1,l:0,r:0,liked:o.liked,saved:o.saved};}),fol:[]};
 if(S.tab=='fol')S.tab='own';}
 async function publish(text,fromModal){if(KK.posting)return;KK.posting=true;
-try{var r=await KK.sb.from('posts').insert({user_id:KK.user.id,body:text,status:'published'}).select('id,created_at').single();
-if(r.error||!r.data)throw (r.error||new Error('x'));
+try{var r=await KK.sb.functions.invoke('gonderi-ekle',{body:{body:text}});
+var d=r.data;if(r.error&&r.error.context&&r.error.context.json){try{d=await r.error.context.json();}catch(_e){}}
+if(!d||d.error)throw new Error((d&&d.error)||'x');
+if(d.status=='rejected'){if(fromModal)closeModal();toast('Gönderin yayınlanmadı: '+(d.reason||'topluluk kurallarına uygun değil')+'.');return;}
 if(!S.posts)S.posts={own:[],fol:[]};
-S.posts.own.unshift({pid:r.data.id,uid:KK.user.id,n:KK.name,t:'şimdi',x:text,b:-1,l:0,r:0});S.tab='own';
+S.posts.own.unshift({pid:d.id,uid:KK.user.id,n:KK.name,t:'şimdi',x:text,b:-1,l:0,r:0});S.tab='own';
 if(fromModal)closeModal();window.route();toast('Gönderi paylaşıldı.');}
 catch(e){toast('Gönderi paylaşılamadı. Biraz sonra tekrar dene.');}
 finally{KK.posting=false;}}
