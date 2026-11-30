@@ -92,4 +92,13 @@ window.akis=function(){var h=_a();
   var need=KK.cache.filter(function(b){return !b.cover&&b.t;}).slice(0,12);if(!need.length)return;
   Promise.all(need.map(function(b){return fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GB+'&q='+encodeURIComponent('intitle:'+b.t+(b.a?' inauthor:'+b.a.split(',')[0]:''))).then(function(r){return r.json();}).then(function(j){var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];if(it)b.cover=it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');}).catch(function(){});})).then(function(){
     if(need.some(function(b){return b.cover;})){KK.saveBooks(KK.cache.slice());setTimeout(function(){if(window.route)window.route();},800);}});},3000);})();
+
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!='kcovin'||!t.files[0])return;
+  var nid=+(location.hash||'').replace('#kitap-',''),b=(KK.cache||[]).filter(function(x){return x.id==nid;})[0];if(!b)return;
+  var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+    var W=220,H=320,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+    var d=c.toDataURL('image/jpeg',0.8);if(d.length>60000)d=c.toDataURL('image/jpeg',0.55);
+    b.cover=d;KK.saveBooks(KK.cache.slice());if(window.toast)toast('Kapak güncellendi.');if(window.route)window.route();};
+    im.src=rd.result;};rd.readAsDataURL(t.files[0]);t.value='';},true);
 })();
