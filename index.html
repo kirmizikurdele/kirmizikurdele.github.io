@@ -286,7 +286,7 @@ function counts(){var bs=books(),c={okudum:0,okuyorum:0,okuyacagim:0};bs.forEach
 var VS={tab:'hepsi',q:''};
 function gridHTML(){var bs=books().filter(function(b){return(VS.tab=='hepsi'||b.st==VS.tab)&&(!VS.q||(b.t+' '+b.a).toLowerCase().indexOf(VS.q.toLowerCase())>=0);});
 if(!bs.length)return '<div class="card small">Burada henüz kitap yok. “Kitap ekle” ile başlayabilirsin.</div>';
-return '<div class="grid">'+bs.map(function(b){return '<button class="bc" data-go="kitap-'+b.id+'">'+cover(b,'bcv')+'<b>'+esc(b.t)+'</b><span class="small">'+esc(b.a)+'</span><span class="stars">'+stars(b.r)+'</span></button>';}).join('')+'</div>';}
+return '<div class="grid">'+bs.map(function(b){return '<button class="bc" data-go="kitap-'+b.id+'">'+cover(b,'bcv')+'<b>'+esc(b.t)+'</b><span class="small">'+esc(b.a)+'</span><span class="stars">'+(b.r>0?stars(b.r):'')+'</span></button>';}).join('')+'</div>';}
 function kitaplar(){var c=counts();
 var h=top('Kitaplar')+(window.KK?KK.banner():'')+'<div style="display:flex;gap:8px;margin-bottom:8px"><input type="text" id="kq" placeholder="Kitaplığında ara…" value="'+at(VS.q)+'"><button class="btn" data-x="kadd" style="white-space:nowrap">Kitap ekle</button></div>';
 h+='<div class="tabs">'+[['hepsi','Tümü',c.okudum+c.okuyorum+c.okuyacagim],['okudum','Okudum',c.okudum],['okuyorum','Okuyorum',c.okuyorum],['okuyacagim','Okuyacağım',c.okuyacagim]].map(function(t){return '<button class="chip'+(VS.tab==t[0]?' on':'')+'" data-x="kt" data-v="'+t[0]+'">'+t[1]+' ('+t[2]+')</button>';}).join('')+'</div><div id="kgrid">'+gridHTML()+'</div>';
@@ -456,6 +456,7 @@ if(a=='kesadd'){var d=DISC[+v];toast(addBook({t:d[0],a:d[1],g:d[2],st:'okuyacagi
 if(a=='rep'){openRep(+v);return;}
 if(a=='repsend'){var p=S.posts&&S.posts[S.tab][RI];if(p){var sk=ld('sik',{}),k2=pkey(p);sk[k2]=(sk[k2]||0)+1;sv('sik',sk);var lg=ld('siklog',[]);var rs=document.querySelector('input[name=rs]:checked');lg.push({k:k2,r:rs?REAS[+rs.value]:'',d:new Date().toISOString()});sv('siklog',lg);}var m2=$('modal');if(m2)m2.remove();toast('Şikâyetin kaydedildi.');route();return;}
 });
+window.__kk={addBook:addBook};
 document.addEventListener('input',function(e){var t=e.target;if(t.id=='kq'){VS.q=t.value;var g=$('kgrid');if(g)g.innerHTML=gridHTML();}else if(t.id=='aq')aresult(t.value.trim());});
 document.addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target.id=='a_q'){e.preventDefault();doSearch();}});
 document.addEventListener('change',function(e){var t=e.target;if(t.id=='a_f'&&t.files[0]){var rd=new FileReader();rd.onload=function(){var rows=parseCSV(String(rd.result));AM.csv=mapCSV(rows);AM.msg=AM.csv.length?'':'Bu dosyada kitap bulunamadı. Başlık satırını kontrol et.';renderAdd();};rd.readAsText(t.files[0]);}
@@ -622,5 +623,6 @@ try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
+<script src="cloud.js?v=1"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script><script>(function(){var a=document.getElementById('side');if(!a)return;function put(){if(!a.querySelector('.imza')){var d=document.createElement('div');d.className='imza';d.innerHTML='<i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b>';a.appendChild(d);}}put();new MutationObserver(put).observe(a,{childList:true});})();</script></body>
 </html>
