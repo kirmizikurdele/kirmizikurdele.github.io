@@ -18,7 +18,7 @@ window.__pzCard=function(p){
   else{var d={okuyorum:'📖 Okuyor',okudum:'✓ Okudu',okuyacagim:'🔖 Okuyacağım listesine ekledi'}[p.sh]||'📖 Okuyor';
     h+='<div style="margin-top:2px"><b>'+d+'</b>'+(p.sh=='okudum'&&p.rt?' &nbsp;'+stars(p.rt):'')+'</div>';
     if(p.sh=='okuyorum'&&p.pg){var pc=p.tp?Math.min(100,Math.round(p.pg*100/p.tp)):0;h+='<div class="small" style="margin-top:4px">'+p.pg+(p.tp?' / '+p.tp:'')+' sayfa'+(p.tp?' · %'+pc:'')+'</div>'+(p.tp?'<div style="height:6px;background:#eee;border-radius:3px;margin-top:4px"><div style="height:6px;width:'+pc+'%;background:#8B2635;border-radius:3px"></div></div>':'');}
-    if(p.x)h+='<div style="margin-top:6px;white-space:pre-wrap">'+E(p.x)+'</div>';h+=chip(p);}
+    if(p.nt)h+='<div style="margin-top:6px;white-space:pre-wrap">'+E(p.nt)+'</div>';h+=chip(p);}
   return h;};
 function myLib(q){q=(q||'').toLowerCase();return (KK.cache||[]).filter(function(b){return !q||(b.t+' '+b.a).toLowerCase().indexOf(q)>=0;}).slice(0,6);}
 function bkArea(){var el=document.getElementById('pz_bk');if(!el)return;
