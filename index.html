@@ -69,7 +69,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}
 .ph2{padding:28px 0}
 .ph2 p{color:var(--ink2);max-width:46ch}
 .note{display:inline-block;margin-top:14px;padding:6px 12px;border:1px dashed var(--ink2);border-radius:6px;font-size:13px;color:var(--ink2)}
-textarea,input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit}
+textarea,input[type=text],input[type=email]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit}
 textarea{min-height:90px;resize:vertical}
 #modal{position:fixed;inset:0;background:rgba(20,30,70,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 #modal .card{width:100%;max-width:480px}
@@ -95,11 +95,17 @@ textarea{min-height:90px;resize:vertical}
     <img class="lg" src="logo.png" alt="Kırmızı Kurdele logosu">
     <h1>Kırmızı Kurdele</h1>
     <p>Öğretmenlerin okuma defteri. <span class="kurum">İnegöl İlkokulu</span> ile başlıyoruz.</p>
-    <button class="gbtn" id="g">
+    <button class="gbtn" id="gg">
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.7 2.3-7.7 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
       Google ile devam et
     </button>
-    <p class="small" style="margin:14px 0 0">Deneme sürümü: düğme sizi örnek hesapla içeri alır. Eklediklerin yalnızca bu cihazda saklanır.</p><div class="imza"><i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b></div>
+    <div class="small" style="margin:14px 0 8px">veya</div>
+    <div class="small" style="text-align:left;margin-bottom:4px">E-posta ile giriş kodu/bağlantısı</div>
+    <div style="display:flex;gap:8px"><input type="email" id="em" placeholder="e-posta adresin" autocomplete="email"><button class="btn" data-k="eml" style="white-space:nowrap">Gönder</button></div>
+    <div id="otpbox" class="hidden" style="margin-top:8px"><div style="display:flex;gap:8px"><input type="text" id="otp" inputmode="numeric" placeholder="E-postadaki kod" autocomplete="one-time-code"><button class="btn" data-k="otpgo">Doğrula</button></div></div>
+    <div class="small" id="lmsg" role="status" style="margin:10px 0 0;min-height:1.2em"></div>
+    <div class="small" style="margin:12px 0 0">Giriş yaptığında gönderilerin ve kitapların hesabına kaydedilir. Okuma hedefi, etkinlik ve koleksiyonlar şimdilik yalnızca bu cihazda tutulur.</div>
+    <div class="small" style="margin:10px 0 0">Hesap açmadan göz atmak ister misin? <button class="link" id="g">Örnek hesapla gez</button> (eklediklerin yalnızca bu cihazda saklanır)</div><div class="imza"><i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b></div>
   </div>
 </section>
 
@@ -257,23 +263,23 @@ route();
 </script>
 <script>(function(){
 function ld(k,d){try{var v=localStorage.getItem('kk_'+k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function sv(k,v){try{localStorage.setItem('kk_'+k,JSON.stringify(v));return true;}catch(e){toast('Kaydedilemedi: depolama dolu olabilir.');return false;}}
+function sv(k,v){if(k=='books'&&window.KK&&KK.on()){KK.saveBooks(v);return true;}try{localStorage.setItem('kk_'+k,JSON.stringify(v));return true;}catch(e){toast('Kaydedilemedi: depolama dolu olabilir.');return false;}}
 function at(s){return esc(String(s==null?'':s)).replace(/"/g,'&quot;');}
 function top(t){return '<div class="top"><img src="logo.png" alt=""><div><h1>'+t+'</h1><p class="small kurum"></p></div></div>';}
 var SL={okudum:'Okudum',okuyorum:'Okuyorum',okuyacagim:'Okuyacağım'};
 var PAL=['#1F3A93','#8B2635','#2F5D50','#6B4E2E','#5B3A8C','#2B6A8F','#9A4A1F'];
 function col(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return PAL[h%PAL.length];}
-var _bl=0;function bid(){var n=Date.now()*10;if(n<=_bl)n=_bl+1;_bl=n;return n;}
-function books(){return ld('books',[]);}
-function name(){return ld('name','Örnek Öğretmen');}
+var _bl=0;function nid(){return window.KK&&KK.on()?KK.newId():bid();}function bid(){var n=Date.now()*10;if(n<=_bl)n=_bl+1;_bl=n;return n;}
+function books(){return window.KK&&KK.on()?KK.cache:ld('books',[]);}
+function name(){return window.KK&&KK.on()?KK.name:ld('name','Örnek Öğretmen');}
 function cover(b,cls){cls=cls||'cv';if(b.cover)return '<img class="'+cls+'" src="'+at(b.cover)+'" alt="" loading="lazy" style="object-fit:cover;background:'+col(b.t)+'">';return '<div class="'+cls+'" style="background:'+col(b.t)+'">'+esc(b.t)+'</div>';}
 function stars(n){var s='';for(var i=1;i<=5;i++)s+='<span style="color:'+(i<=n?'#D6A428':'#D8D2B8')+'">★</span>';return s;}
 function addBook(o){var bs=books();var key=(o.t+'|'+(o.a||'')).toLowerCase();
 for(var i=0;i<bs.length;i++)if((bs[i].t+'|'+(bs[i].a||'')).toLowerCase()==key)return false;
-bs.unshift({id:bid(),t:o.t,a:o.a||'',g:o.g||'',st:o.st||'okudum',r:o.r||0,c:o.c||'',cover:o.cover||'',d:o.d||new Date().toISOString().slice(0,10)});
+bs.unshift({id:nid(),t:o.t,a:o.a||'',g:o.g||'',st:o.st||'okudum',r:o.r||0,c:o.c||'',cover:o.cover||'',d:o.d||new Date().toISOString().slice(0,10)});
 return sv('books',bs);}
 function addBooks(list){var bs=books(),seen={},n=0;bs.forEach(function(b){seen[(b.t+'|'+(b.a||'')).toLowerCase()]=1;});
-list.slice().reverse().forEach(function(o){if(!o.t)return;var key=(o.t+'|'+(o.a||'')).toLowerCase();if(seen[key])return;seen[key]=1;bs.unshift({id:bid(),t:o.t,a:o.a||'',g:o.g||'',st:o.st||'okudum',r:o.r||0,c:o.c||'',cover:o.cover||'',d:o.d||new Date().toISOString().slice(0,10)});n++;});
+list.slice().reverse().forEach(function(o){if(!o.t)return;var key=(o.t+'|'+(o.a||'')).toLowerCase();if(seen[key])return;seen[key]=1;bs.unshift({id:nid(),t:o.t,a:o.a||'',g:o.g||'',st:o.st||'okudum',r:o.r||0,c:o.c||'',cover:o.cover||'',d:o.d||new Date().toISOString().slice(0,10)});n++;});
 if(!n)return 0;return sv('books',bs)?n:0;}
 function counts(){var bs=books(),c={okudum:0,okuyorum:0,okuyacagim:0};bs.forEach(function(b){c[b.st]=(c[b.st]||0)+1;});return c;}
 // ---------- Kitaplar
@@ -282,7 +288,7 @@ function gridHTML(){var bs=books().filter(function(b){return(VS.tab=='hepsi'||b.
 if(!bs.length)return '<div class="card small">Burada henüz kitap yok. “Kitap ekle” ile başlayabilirsin.</div>';
 return '<div class="grid">'+bs.map(function(b){return '<button class="bc" data-go="kitap-'+b.id+'">'+cover(b,'bcv')+'<b>'+esc(b.t)+'</b><span class="small">'+esc(b.a)+'</span><span class="stars">'+stars(b.r)+'</span></button>';}).join('')+'</div>';}
 function kitaplar(){var c=counts();
-var h=top('Kitaplar')+'<div style="display:flex;gap:8px;margin-bottom:8px"><input type="text" id="kq" placeholder="Kitaplığında ara…" value="'+at(VS.q)+'"><button class="btn" data-x="kadd" style="white-space:nowrap">Kitap ekle</button></div>';
+var h=top('Kitaplar')+(window.KK?KK.banner():'')+'<div style="display:flex;gap:8px;margin-bottom:8px"><input type="text" id="kq" placeholder="Kitaplığında ara…" value="'+at(VS.q)+'"><button class="btn" data-x="kadd" style="white-space:nowrap">Kitap ekle</button></div>';
 h+='<div class="tabs">'+[['hepsi','Tümü',c.okudum+c.okuyorum+c.okuyacagim],['okudum','Okudum',c.okudum],['okuyorum','Okuyorum',c.okuyorum],['okuyacagim','Okuyacağım',c.okuyacagim]].map(function(t){return '<button class="chip'+(VS.tab==t[0]?' on':'')+'" data-x="kt" data-v="'+t[0]+'">'+t[1]+' ('+t[2]+')</button>';}).join('')+'</div><div id="kgrid">'+gridHTML()+'</div>';
 return h;}
 function kitap(id){var b=books().filter(function(x){return x.id==id;})[0];
@@ -457,5 +463,162 @@ if(t.id=='r_f'&&t.files[0]){shrink(t.files[0],function(d){ET.img=d;var p=$('r_p'
 route();
 })();
 </script>
+<script>(function(){
+var SB_URL='https://qlfgsbopnyiebiucrcrb.supabase.co',SB_KEY='sb_publishable_Pq-VLAppyMDEhqFASSzQZQ_7FqHd577';
+var SHELF={okudum:1,okuyorum:1,okuyacagim:1};
+var KK=window.KK={sb:null,user:null,name:'',cache:[],map:{},rows:{},pend:{},signing:null,offered:false,ri:-1,posting:false,timer:null};
+KK.on=function(){return !!KK.user;};
+function $(i){return document.getElementById(i);}
+function uuid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16);});}
+function num(u){return parseInt(String(u).replace(/-/g,'').slice(0,12),16);}
+KK.newId=function(){var u=uuid(),n=num(u);KK.pend[n]=u;return n;};
+function msg(t){var m=$('lmsg');if(m)m.textContent=t||'';}
+function trTime(iso){var t=Date.parse(iso);if(isNaN(t))return '';var d=(Date.now()-t)/1000;if(d<60)return 'şimdi';if(d<3600)return Math.floor(d/60)+' dk önce';if(d<86400)return Math.floor(d/3600)+' saat önce';if(d<172800)return 'dün';if(d<604800)return Math.floor(d/86400)+' gün önce';return new Date(t).toLocaleDateString('tr-TR');}
+function hashId(){return (location.hash||'').replace('#','');}
+function modal(html){var m=$('modal');if(m)m.remove();m=document.createElement('div');m.id='modal';m.innerHTML=html;$('host').appendChild(m);return m;}
+function closeModal(){var m=$('modal');if(m)m.remove();}
+// ---------- Kitap eşlemesi
+function key(b){return (String(b.t||'')+'|'+(b.a||'')).toLowerCase();}
+function toRow(b){var r=Math.max(0,Math.min(5,Math.round(+b.r||0)));return{title:String(b.t||'').slice(0,300),author:b.a?String(b.a).slice(0,200):null,genre:b.g?String(b.g).slice(0,100):null,shelf:SHELF[b.st]?b.st:'okudum',rating:r>0?r:null,review:b.c?String(b.c).slice(0,4000):null};}
+function fromRow(x){var r=Math.max(0,Math.min(5,Math.round(+x.rating||0)));return{id:num(x.id),t:String(x.title||''),a:x.author||'',g:x.genre||'',st:SHELF[x.shelf]?x.shelf:'okudum',r:r,c:x.review||'',cover:'',d:String(x.created_at||'').slice(0,10)};}
+function setBooks(rows){KK.cache=[];KK.map={};KK.rows={};KK.pend={};rows.forEach(function(x){var b=fromRow(x);KK.cache.push(b);KK.map[b.id]=x.id;KK.rows[x.id]=JSON.stringify(toRow(b));});}
+async function loadBooks(){var r=await KK.sb.from('books').select('*').eq('user_id',KK.user.id).order('created_at',{ascending:false});if(r.error)throw r.error;setBooks(r.data||[]);}
+KK.saveBooks=function(list){var uid=KK.user.id,ins=[],upd=[],del=[],seen={};
+KK.cache=list;
+list.forEach(function(b){seen[b.id]=1;var sid=KK.map[b.id],row=toRow(b),js=JSON.stringify(row);
+if(!sid){sid=KK.pend[b.id]||uuid();KK.map[b.id]=sid;KK.rows[sid]=js;var o=toRow(b);o.id=sid;o.user_id=uid;ins.push(o);}
+else if(KK.rows[sid]!==js){KK.rows[sid]=js;upd.push([sid,row]);}});
+Object.keys(KK.map).forEach(function(k){if(!seen[k]){del.push(KK.map[k]);delete KK.rows[KK.map[k]];delete KK.map[k];}});
+var ps=[];
+if(ins.length)ps.push(KK.sb.from('books').insert(ins));
+upd.forEach(function(u){ps.push(KK.sb.from('books').update(u[1]).eq('id',u[0]).eq('user_id',uid));});
+if(del.length)ps.push(KK.sb.from('books').delete().in('id',del).eq('user_id',uid));
+if(!ps.length)return;
+Promise.all(ps).then(function(rs){var bad=rs.some(function(r){return r&&r.error;});if(bad)throw new Error('db');}).catch(function(){toast('Kaydedilemedi. Bağlantını kontrol et.');loadBooks().then(function(){window.route();}).catch(function(){});});};
+// ---------- Yerel kitapları aktar
+function localBooks(){try{var v=JSON.parse(localStorage.getItem('kk_books')||'[]');return Array.isArray(v)?v.filter(function(b){return b&&b.t;}):[];}catch(e){return [];}}
+function flagKey(){return 'kk_migrated_'+(KK.user?KK.user.id:'');}
+function flagged(){try{return !!localStorage.getItem(flagKey());}catch(e){return true;}}
+function setFlag(){try{localStorage.setItem(flagKey(),'1');}catch(e){}}
+KK.banner=function(){if(!KK.on()||flagged())return '';var n=localBooks().length;if(!n)return '';
+return '<div class="card" style="margin-bottom:12px"><b>Yerel kitaplarını aktar</b><div class="small" style="margin:4px 0 8px">Bu cihazda '+n+' kitap var. Hesabına yüklemek ister misin?</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-k="mig">Hesabıma aktar</button><button class="btn ghost" data-k="nomig">Gerek yok</button></div></div>';};
+async function migrate(){var seen={},rows=[],now=Date.now();KK.cache.forEach(function(b){seen[key(b)]=1;});
+localBooks().forEach(function(b){var k=key(b);if(seen[k])return;seen[k]=1;var o=toRow(b);o.id=uuid();o.user_id=KK.user.id;o.created_at=new Date(now-rows.length*1000).toISOString();rows.push(o);});
+if(rows.length){var r=await KK.sb.from('books').insert(rows);if(r.error){toast('Aktarılamadı. Biraz sonra tekrar dene.');return;}}
+setFlag();try{await loadBooks();}catch(e){}
+closeModal();window.route();toast(rows.length?rows.length+' kitap aktarıldı.':'Aktarılacak yeni kitap yoktu.');}
+function offerMigrate(){if(KK.offered||flagged()||!localBooks().length)return;KK.offered=true;
+modal('<div class="card"><h3 style="margin-bottom:8px">Yerel kitaplarını aktar</h3><div class="small" style="margin-bottom:12px">Bu cihazda '+localBooks().length+' kitap kayıtlı. Hesabına yüklersek her cihazdan ulaşabilirsin.</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-k="later">Şimdi değil</button><button class="btn ghost" data-k="nomig">Gerek yok</button><button class="btn" data-k="mig">Hesabıma aktar</button></div></div>');}
+// ---------- Gönderiler
+async function loadPosts(){var r=await KK.sb.from('posts').select('id,user_id,body,created_at').eq('status','published').order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;
+var rows=r.data||[],ids={},u=[];rows.forEach(function(x){if(!ids[x.user_id]){ids[x.user_id]=1;u.push(x.user_id);}});
+var names={};if(u.length){var pr=await KK.sb.from('profiles').select('id,display_name').in('id',u);if(!pr.error)(pr.data||[]).forEach(function(p){names[p.id]=p.display_name;});}
+var old={};((S.posts&&S.posts.own)||[]).forEach(function(p){if(p.pid)old[p.pid]=p;});
+S.posts={own:rows.map(function(x){var o=old[x.id]||{};return{pid:x.id,uid:x.user_id,n:names[x.user_id]||'Okur',t:trTime(x.created_at),x:String(x.body||''),b:-1,l:0,r:0,liked:o.liked,saved:o.saved};}),fol:[]};
+if(S.tab=='fol')S.tab='own';}
+async function publish(text,fromModal){if(KK.posting)return;KK.posting=true;
+try{var r=await KK.sb.from('posts').insert({user_id:KK.user.id,body:text,status:'published'}).select('id,created_at').single();
+if(r.error||!r.data)throw (r.error||new Error('x'));
+if(!S.posts)S.posts={own:[],fol:[]};
+S.posts.own.unshift({pid:r.data.id,uid:KK.user.id,n:KK.name,t:'şimdi',x:text,b:-1,l:0,r:0});S.tab='own';
+if(fromModal)closeModal();window.route();toast('Gönderi paylaşıldı.');}
+catch(e){toast('Gönderi paylaşılamadı. Biraz sonra tekrar dene.');}
+finally{KK.posting=false;}}
+async function sendReport(){var p=S.posts&&S.posts.own&&S.posts.own[KK.ri];if(!p||!p.pid){closeModal();return;}
+var rs=document.querySelector('input[name=rs]:checked'),reason=rs&&rs.parentNode?rs.parentNode.textContent.trim():'Diğer';
+var r=await KK.sb.from('reports').insert({post_id:p.pid,user_id:KK.user.id,reason:reason.slice(0,200)});
+closeModal();
+if(r.error){toast(r.error.code=='23505'?'Bu gönderiyi zaten şikâyet ettin.':'Şikâyet gönderilemedi. Biraz sonra tekrar dene.');return;}
+toast('Şikâyetin kaydedildi.');try{await loadPosts();}catch(e){}window.route();}
+function refresh(quiet){if(!KK.on())return Promise.resolve();return loadPosts().then(function(){if(!quiet)toast('Akış yenilendi.');window.route();}).catch(function(){if(!quiet)toast('Akış yenilenemedi.');});}
+function poll(){clearInterval(KK.timer);KK.timer=setInterval(function(){if(!KK.on()||document.hidden||hashId()!='akis'||$('modal')||$('sheet'))return;var q=$('q');if(q&&q.value)return;KK.sb&&loadPosts().then(function(){var q2=$('q');if(hashId()=='akis'&&!$('modal')&&!(q2&&q2.value))window.route();}).catch(function(){});},60000);}
+// ---------- Oturum
+function askName(user){return new Promise(function(res){KK._dn=res;
+modal('<div class="card"><h3 style="margin-bottom:8px">Görünen adın</h3><div class="small" style="margin-bottom:8px">Gönderilerinde bu ad görünür. Gerçek adını ya da bir takma ad kullanabilirsin; sonra Profil’den değiştirebilirsin.</div><input type="text" id="dn" maxlength="40" placeholder="Görünen ad" autocomplete="nickname"><div class="small" id="dnm" style="margin-top:6px;color:#D62839"></div><div style="text-align:right;margin-top:10px"><button class="btn" data-k="dnok">Devam</button></div></div>');
+var i=$('dn');if(i)i.focus();});}
+function validName(v){v=String(v||'').trim().replace(/\s+/g,' ');return v.length>=2&&v.length<=40?v:'';}
+async function signedIn(user){if((KK.user&&KK.user.id==user.id)||KK.signing==user.id)return;KK.signing=user.id;
+try{var r=await KK.sb.from('profiles').select('id,display_name').eq('id',user.id).maybeSingle();if(r.error)throw r.error;
+var nm=r.data&&validName(r.data.display_name);
+if(!nm){nm=await askName(user);var w=await KK.sb.from('profiles').insert({id:user.id,display_name:nm});
+if(w.error){if(w.error.code=='23505'){w=await KK.sb.from('profiles').update({display_name:nm}).eq('id',user.id);}if(w.error)throw w.error;}closeModal();}
+KK.user=user;KK.name=nm;S.posts={own:[],fol:[]};KK.cache=[];KK.map={};KK.rows={};
+await Promise.all([loadBooks(),loadPosts()]);}
+catch(e){KK.user=null;KK.signing=null;closeModal();msg('');toast('Hesabına bağlanılamadı. Örnek hesapla gezebilirsin.');return;}
+KK.signing=null;poll();
+var h=hashId();if(!h||h=='giris'){location.hash='akis';}else window.route();
+offerMigrate();}
+function signedOut(){KK.user=null;KK.name='';KK.cache=[];KK.map={};KK.rows={};KK.pend={};KK.offered=false;S.posts=null;clearInterval(KK.timer);
+if(hashId()=='giris')window.route();else location.hash='giris';}
+async function google(){if(!KK.sb){msg('Bağlantı kurulamadı. Örnek hesapla gezebilirsin.');return;}
+msg('Google’a yönlendiriliyor…');
+try{var r=await KK.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,skipBrowserRedirect:true}});
+if(r.error||!r.data||!r.data.url)throw (r.error||new Error('x'));
+var ok=false;try{var f=await fetch(r.data.url,{redirect:'manual'});ok=f.type=='opaqueredirect'||(f.status>=200&&f.status<400);}catch(e){ok=false;}
+if(!ok)throw new Error('g');
+location.assign(r.data.url);}
+catch(e){msg('Google girişi yakında açılacak, e-posta ile girebilirsiniz.');}}
+async function emailGo(){if(!KK.sb){msg('Bağlantı kurulamadı. Örnek hesapla gezebilirsin.');return;}
+var em=(($('em')||{}).value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg('Geçerli bir e-posta adresi yaz.');return;}
+msg('Gönderiliyor…');
+try{var r=await KK.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+if(r.error){msg(r.error.status==429?'Çok sık denedin, biraz bekleyip tekrar dene.':'Kod gönderilemedi. Biraz sonra tekrar dene.');return;}
+KK.em=em;$('otpbox').classList.remove('hidden');msg('E-postana bir bağlantı ve kod gönderdik. Bağlantıyı bu cihazda aç ya da kodu yukarıya yaz.');}
+catch(e){msg('Kod gönderilemedi. İnternet bağlantını kontrol et.');}}
+async function otpGo(){var t=(($('otp')||{}).value||'').trim();if(!KK.sb||!KK.em||!t){msg('E-postadaki kodu yaz.');return;}
+try{var r=await KK.sb.auth.verifyOtp({email:KK.em,token:t,type:'email'});if(r.error){msg('Kod geçersiz ya da süresi dolmuş.');return;}msg('Giriş yapılıyor…');}
+catch(e){msg('Doğrulanamadı. İnternet bağlantını kontrol et.');}}
+// ---------- Görünüm sarmalayıcıları
+var _akis=window.akis;
+window.akis=function(){var h=_akis();
+if(KK.on()){h=h.replace(/<button class="chip[^"]*" data-tab="fol">[^<]*<\/button>/,function(){return '<button class="chip" id="rfr" style="margin-left:auto">Yenile</button>';});
+h=h.replace('<div style="text-align:right;margin-top:8px"><button class="btn" id="qpost">Paylaş</button></div>',function(){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span class="small">Gönderiler, 3 şikâyette otomatik gizlenir.</span><button class="btn" id="qpost">Paylaş</button></div>';});}
+else if(KK.sb){h=h.replace('<div class="card" style="margin-bottom:14px"><textarea',function(){return '<div class="small" style="margin-bottom:10px">Örnek hesaptasın; gönderilerin yalnızca bu cihazda kalır. <button class="link" data-k="login">Giriş yap</button></div><div class="card" style="margin-bottom:14px"><textarea';});}
+return h;};
+var _om=window.openModal;
+window.openModal=function(){_om();if(KK.on()){var ta=$('mq');if(ta)ta.insertAdjacentHTML('afterend','<div class="small" style="margin-top:6px">Gönderiler, 3 şikâyette otomatik gizlenir.</div>');}};
+var _ay=window.ayarlar;
+window.ayarlar=function(){var h=_ay();
+if(KK.on())h+='<div class="card" style="margin-top:12px"><h3 style="font-size:17px;margin-bottom:8px">Hesap</h3><div class="small" style="margin:6px 0 10px">'+esc(KK.user.email||'')+' ile giriş yapıldı.</div><button class="btn ghost" data-k="sout">Çıkış yap</button></div>';
+else if(KK.sb)h+='<div class="card" style="margin-top:12px"><h3 style="font-size:17px">Hesap</h3><div class="small" style="margin:6px 0 10px">Örnek hesaptasın. Giriş yaparsan gönderilerin ve kitapların hesabına kaydedilir.</div><button class="btn" data-k="login">Giriş yap</button></div>';
+return h;};
+// ---------- Olaylar (yakalama aşaması: özgün işleyicilerden önce)
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+var k=t.closest('[data-k]');
+if(k){var a=k.getAttribute('data-k');
+if(a=='eml'){emailGo();return;}
+if(a=='otpgo'){otpGo();return;}
+if(a=='login'){location.hash='giris';return;}
+if(a=='sout'){if(KK.sb)KK.sb.auth.signOut().catch(function(){});signedOut();return;}
+if(a=='mig'){if(KK.on())migrate();return;}
+if(a=='nomig'){setFlag();closeModal();window.route();return;}
+if(a=='later'){closeModal();return;}
+if(a=='dnok'){var v=validName(($('dn')||{}).value);if(!v){var m=$('dnm');if(m)m.textContent='Görünen ad 2–40 karakter olmalı.';return;}var f=KK._dn;KK._dn=null;if(f)f(v);return;}}
+var b=t.closest('button');
+if(b&&b.id=='gg'){google();return;}
+if(b&&b.id=='rfr'){refresh(false);return;}
+if(b&&(b.id=='qpost'||b.id=='mp')){var ta=$(b.id=='qpost'?'q':'mq'),v2=ta?ta.value.trim():'';if(!v2)return;
+if(v2.length>2000){e.stopImmediatePropagation();toast('Gönderi en fazla 2000 karakter olabilir.');return;}
+if(KK.on()){e.stopImmediatePropagation();publish(v2,b.id=='mp');}return;}
+var x=t.closest('[data-x]');if(!x)return;var ax=x.getAttribute('data-x');
+if(ax=='rep'){KK.ri=+x.getAttribute('data-v');return;}
+if(ax=='repsend'&&KK.on()){e.stopImmediatePropagation();sendReport();return;}
+if(ax=='namesave'&&KK.on()){e.stopImmediatePropagation();var nv=validName(($('nm')||{}).value);if(!nv){toast('Görünen ad 2–40 karakter olmalı.');return;}
+KK.sb.from('profiles').update({display_name:nv}).eq('id',KK.user.id).then(function(r){if(r&&r.error){toast('Ad güncellenemedi.');return;}KK.name=nv;window.route();toast('Görünen ad güncellendi.');},function(){toast('Ad güncellenemedi.');});return;}
+},true);
+document.addEventListener('keydown',function(e){if(e.key!='Enter')return;var i=e.target&&e.target.id;
+if(i=='em'){e.preventDefault();emailGo();}else if(i=='otp'){e.preventDefault();otpGo();}else if(i=='dn'){e.preventDefault();var v=validName(e.target.value),m=$('dnm');if(!v){if(m)m.textContent='Görünen ad 2–40 karakter olmalı.';return;}var f=KK._dn;KK._dn=null;if(f)f(v);}});
+window.addEventListener('hashchange',function(){if(KK.on()){var h=hashId();if(!h||h=='giris')location.hash='akis';}});
+// ---------- Başlat
+function init(){try{if(window.supabase&&window.supabase.createClient)KK.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){KK.sb=null;}
+if(!KK.sb)return;
+if(/[?&](error|error_description)=/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}msg('Google girişi yakında açılacak, e-posta ile girebilirsiniz.');}
+else if(/[?&]code=/.test(location.search))msg('Giriş yapılıyor…');
+try{KK.sb.auth.onAuthStateChange(function(ev,s){if(s&&s.user){setTimeout(function(){signedIn(s.user);},0);}else if(ev=='SIGNED_OUT'&&KK.user){signedOut();}});}catch(e){}
+try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s&&s.user)signedIn(s.user);}).catch(function(){});}catch(e){}}
+if(window.supabase)init();
+else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
+})();</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script><script>(function(){var a=document.getElementById('side');if(!a)return;function put(){if(!a.querySelector('.imza')){var d=document.createElement('div');d.className='imza';d.innerHTML='<i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b>';a.appendChild(d);}}put();new MutationObserver(put).observe(a,{childList:true});})();</script></body>
 </html>
