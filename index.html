@@ -519,11 +519,11 @@ closeModal();window.route();toast(rows.length?rows.length+' kitap aktarıldı.':
 function offerMigrate(){if(KK.offered||flagged()||!localBooks().length)return;KK.offered=true;
 modal('<div class="card"><h3 style="margin-bottom:8px">Yerel kitaplarını aktar</h3><div class="small" style="margin-bottom:12px">Bu cihazda '+localBooks().length+' kitap kayıtlı. Hesabına yüklersek her cihazdan ulaşabilirsin.</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-k="later">Şimdi değil</button><button class="btn ghost" data-k="nomig">Gerek yok</button><button class="btn" data-k="mig">Hesabıma aktar</button></div></div>');}
 // ---------- Gönderiler
-async function loadPosts(){var r=await KK.sb.from('posts').select('id,user_id,body,created_at,img').eq('status','published').order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;
+async function loadPosts(){var r=await KK.sb.from('posts').select('id,user_id,body,created_at,img,kind,title,book_title,book_author,rating,page,total_pages,tags,note,shelf').eq('status','published').order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;
 var rows=r.data||[],ids={},u=[];rows.forEach(function(x){if(!ids[x.user_id]){ids[x.user_id]=1;u.push(x.user_id);}});
 var names={};if(u.length){var pr=await KK.sb.from('profiles').select('id,display_name').in('id',u);if(!pr.error)(pr.data||[]).forEach(function(p){names[p.id]=p.display_name;});}
 var old={};((S.posts&&S.posts.own)||[]).forEach(function(p){if(p.pid)old[p.pid]=p;});
-S.posts={own:rows.map(function(x){var o=old[x.id]||{};return{pid:x.id,uid:x.user_id,n:names[x.user_id]||'Okur',t:trTime(x.created_at),x:String(x.body||''),im:x.img||'',b:-1,l:0,r:0,liked:o.liked,saved:o.saved};}),fol:[]};
+S.posts={own:rows.map(function(x){var o=old[x.id]||{};return{pid:x.id,uid:x.user_id,n:names[x.user_id]||'Okur',t:trTime(x.created_at),x:String(x.body||''),im:x.img||'',k:x.kind||'ileti',ti:x.title||'',bt:x.book_title||'',ba:x.book_author||'',rt:x.rating||0,pg:x.page||0,tp:x.total_pages||0,tg:x.tags||'',nt:x.note||'',sh:x.shelf||'',b:-1,l:0,r:0,liked:o.liked,saved:o.saved};}),fol:[]};
 if(S.tab=='fol')S.tab='own';}
 async function publish(text,fromModal){if(KK.posting)return;KK.posting=true;
 try{var r=await KK.sb.functions.invoke('gonderi-ekle',{body:{body:text}});
@@ -543,6 +543,7 @@ closeModal();
 if(r.error){toast(r.error.code=='23505'?'Bu gönderiyi zaten şikâyet ettin.':'Şikâyet gönderilemedi. Biraz sonra tekrar dene.');return;}
 toast('Şikâyetin kaydedildi.');try{await loadPosts();}catch(e){}window.route();}
 function refresh(quiet){if(!KK.on())return Promise.resolve();return loadPosts().then(function(){if(!quiet)toast('Akış yenilendi.');window.route();}).catch(function(){if(!quiet)toast('Akış yenilenemedi.');});}
+KK.refresh=refresh;
 function poll(){clearInterval(KK.timer);KK.timer=setInterval(function(){if(!KK.on()||document.hidden||hashId()!='akis'||$('modal')||$('sheet'))return;var q=$('q');if(q&&q.value)return;KK.sb&&loadPosts().then(function(){var q2=$('q');if(hashId()=='akis'&&!$('modal')&&!(q2&&q2.value))window.route();}).catch(function(){});},60000);}
 // ---------- Oturum
 function askName(user){return new Promise(function(res){KK._dn=res;
@@ -632,6 +633,7 @@ try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
-<script src="cloud.js?v=5"></script>
+<script src="cloud.js?v=6"></script>
+<script src="paylasim.js?v=1"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script><script>(function(){var a=document.getElementById('side');if(!a)return;function put(){if(!a.querySelector('.imza')){var d=document.createElement('div');d.className='imza';d.innerHTML='<i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b>';a.appendChild(d);}}put();new MutationObserver(put).observe(a,{childList:true});})();</script></body>
 </html>

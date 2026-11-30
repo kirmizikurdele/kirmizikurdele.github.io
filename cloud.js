@@ -76,7 +76,7 @@ window.postHTML=function(p,i){
   var liked=C.likes.some(function(l){return l.post_id==pid&&l.user_id==me();});
   var saved=C.saves.some(function(x){return x.post_id==pid;});
   var cm=C.comments.filter(function(c){return c.post_id==pid;});
-  var h='<article class="card post"><div class="ph">'+av(p.n,i,p.uid)+'<div><b>'+E(p.n)+'</b><span class="small">'+E(p.t)+'</span></div></div><div>'+E(p.x)+'</div>'+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
+  var h='<article class="card post"><div class="ph">'+av(p.n,i,p.uid)+'<div><b>'+E(p.n)+'</b><span class="small">'+E(p.t)+'</span></div></div>'+(window.__pzCard&&p.k&&p.k!='ileti'?window.__pzCard(p):'<div>'+E(p.x)+'</div>')+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
    +'<div class="acts"><button data-c="like" data-v="'+pid+'" class="'+(liked?'on':'')+'">♥ '+n+'</button><button data-c="cm" data-v="'+pid+'" class="'+(UI.ct==pid?'on':'')+'">Yorum'+(cm.length?' '+cm.length:'')+'</button><button data-c="save" data-v="'+pid+'" class="'+(saved?'on':'')+'">Kaydet</button><button class="sp" data-x="rep" data-v="'+i+'">Şikâyet et</button></div>';
   if(UI.ct==pid){
     h+='<div style="margin-top:10px;border-top:1px solid var(--line,#e6dfc8);padding-top:10px">';
