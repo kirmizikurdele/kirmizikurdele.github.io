@@ -324,7 +324,7 @@ $('amb').innerHTML=h;}
 function afterAdd(n,d){toast(n?n+' kitap eklendi.':'Kitap zaten kitaplığında.');if(n){var m=$('modal');if(m)m.remove();route();}}
 function doSearch(){var q=($('a_q').value||'').trim();if(!q)return;AM.q=q;AM.msg='Aranıyor…';AM.res=[];renderAdd();
 var isbn=q.replace(/[-\s]/g,''),isI=/^\d{10}(\d{3})?$/.test(isbn);
-var GB_KEY='';
+var GB_KEY='AIzaSyD1wMEFzDxt9Mzvv_UJwz8Ww8hRoUaJx2Q';
 function gb(extra){var u='https://www.googleapis.com/books/v1/volumes?q='+(isI?'isbn:'+isbn:encodeURIComponent(q))+'&maxResults=10'+extra+(GB_KEY?'&key='+GB_KEY:'');return fetch(u).then(function(r){return r.json();}).then(function(j){if(j.error)return null;return(j.items||[]).map(function(i){var v=i.volumeInfo||{};return{t:v.title||'',a:(v.authors||[]).slice(0,2).join(', '),g:(v.categories||[])[0]||'',cover:v.imageLinks&&v.imageLinks.thumbnail?v.imageLinks.thumbnail.replace('http:','https:'):''};});}).catch(function(){return null;});}
 var p1=gb(isI?'':'&langRestrict=tr'),p2=isI?Promise.resolve([]):gb('');
 Promise.all([p1,p2]).then(function(r){if(!$('amb')||AM.tab!='ara')return;if(r[0]===null&&r[1]===null){AM.msg='Arama şu an yapılamadı. Biraz sonra tekrar dene ya da kitabı elle ekle.';AM.res=[];}
