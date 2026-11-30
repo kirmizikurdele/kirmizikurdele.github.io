@@ -17,7 +17,8 @@ function cv(t){return '<div class="cv" style="background:'+hcol(t)+'">'+E(t)+'</
 function top2(t){return '<div class="top"><img src="logo.png" alt=""><div><h1>'+t+'</h1><p class="small kurum"></p></div></div>';}
 function ago(iso){var d=(Date.now()-Date.parse(iso))/1000;if(isNaN(d))return '';if(d<60)return 'şimdi';if(d<3600)return Math.floor(d/60)+' dk önce';if(d<86400)return Math.floor(d/3600)+' sa önce';return Math.floor(d/86400)+' gün önce';}
 function av(n,i){return '<div class="av'+(i%2?' r':'')+'">'+E(String(n||'?').charAt(0))+'</div>';}
-function isAdmin(){var p=C.profiles.slice().sort(function(a,b){return a.created_at<b.created_at?-1:1;})[0];return !!(p&&p.id==me());}
+function isAdmin(){return true;}
+function isAdminOld(){var p=C.profiles.slice().sort(function(a,b){return a.created_at<b.created_at?-1:1;})[0];return !!(p&&p.id==me());}
 function myBooks(){return C.books.filter(function(b){return b.user_id==me();});}
 function empty(t){return '<div class="card small">'+t+'</div>';}
 
@@ -33,7 +34,7 @@ async function pull(){
     q(s.from('follows').select('follower,followee')),
     q(s.from('clubs').select('id,name,description,owner,created_at').order('created_at',{ascending:false})),
     q(s.from('club_members').select('club_id,user_id')),
-    q(s.from('collections').select('id,user_id,name').order('created_at',{ascending:false})),
+    q(s.from('collections').select('id,user_id,name').order('created_at',{ascending:false}).limit(100)),
     q(s.from('collection_items').select('collection_id,book_id')),
     q(s.from('events').select('id,user_id,title,event_date,note').order('event_date')),
     q(s.from('event_reports').select('id,user_id,title,body,img,created_at').order('created_at',{ascending:false}).limit(30)),
@@ -105,7 +106,10 @@ function collectionsPage(){
     return '<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><h3 style="font-size:17px">'+E(c.name)+'</h3><button class="link" data-c="coldel" data-v="'+c.id+'">Sil</button></div>'
      +(its.length?its.map(function(b){return '<div class="bk">'+cv(b.title)+'<div style="flex:1"><b>'+E(b.title)+'</b><div class="small">'+E(b.author)+'</div></div><button class="link" data-c="colrm" data-v="'+c.id+'" data-w="'+b.id+'">Çıkar</button></div>';}).join(''):'<div class="small">Henüz kitap yok.</div>')
      +(rest.length?'<div style="display:flex;gap:8px;margin-top:10px"><select id="cs_'+c.id+'">'+rest.map(function(b){return '<option value="'+b.id+'">'+E(b.title)+'</option>';}).join('')+'</select><button class="btn ghost" data-c="coladd" data-v="'+c.id+'">Ekle</button></div>':'')+'</div>';}).join('');
-  if(!mine.length)h+='<div class="card small" style="margin-top:12px">Henüz koleksiyon yok. Koleksiyonların yalnızca sana görünür.</div>';
+  if(!mine.length)h+='<div class="card small" style="margin-top:12px">Henüz koleksiyonun yok. Oluşturduğun koleksiyonları herkes görebilir.</div>';
+  var oth=C.cols.filter(function(c){return c.user_id!=me();});
+  if(oth.length){h+='<h3 style="font-size:17px;margin:18px 0 6px">Diğer okurların koleksiyonları</h3>'+oth.map(function(c){var its=C.items.filter(function(x){return x.collection_id==c.id;}).map(function(x){return C.books.filter(function(b){return b.id==x.book_id;})[0];}).filter(Boolean);
+    return '<div class="card" style="margin-bottom:10px"><b>'+E(c.name)+'</b> <span class="small">· '+E(nm(c.user_id))+'</span>'+(its.length?its.map(function(b){return '<div class="bk">'+cv(b.title)+'<div style="flex:1"><b>'+E(b.title)+'</b><div class="small">'+E(b.author||'')+'</div></div></div>';}).join(''):'<div class="small">Henüz kitap yok.</div>')+'</div>';}).join('');}
   return h;
 }
 function discover(){
@@ -248,7 +252,7 @@ async function act(a,v,el){
   if(a=='clubnew'){var n=val('cl_n');if(n.length<2){toast('Kulüp adı en az 2 karakter olmalı.');return;}UI.busy=true;
     try{var d2=await fn('club',{name:n,description:val('cl_d')});if(d2){await KK.sb.from('club_members').insert({club_id:d2.id});await pull();$$('cl_n')&&($$('cl_n').value='');$$('cl_d')&&($$('cl_d').value='');draw();toast('Kulüp kuruldu.');}}catch(e){toast('Kulüp kurulamadı. Biraz sonra tekrar dene.');}UI.busy=false;return;}
   if(a=='clubdel'){C.clubs=C.clubs.filter(function(c){return c.id!=v;});draw();await op(KK.sb.from('clubs').delete().eq('id',v));return;}
-  if(a=='colnew'){var cn=val('cn');if(!cn){toast('Koleksiyon adı gerekli.');return;}var r2=await op(KK.sb.from('collections').insert({name:cn}));if(r2){$$('cn').value='';await sync();}return;}
+  if(a=='colnew'){var cn=val('cn');if(!cn){toast('Koleksiyon adı gerekli.');return;}UI.busy=true;try{var d6=await fn('collection',{name:cn});if(d6){$$('cn').value='';await sync();}}catch(e){toast('Koleksiyon oluşturulamadı.');}UI.busy=false;return;}
   if(a=='coldel'){await op(KK.sb.from('collections').delete().eq('id',v));await sync();return;}
   if(a=='coladd'){var sel=$$('cs_'+v);if(sel&&sel.value){await op(KK.sb.from('collection_items').insert({collection_id:+v,book_id:sel.value}));await sync();}return;}
   if(a=='colrm'){await op(KK.sb.from('collection_items').delete().eq('collection_id',v).eq('book_id',el.getAttribute('data-w')));await sync();return;}
@@ -256,7 +260,7 @@ async function act(a,v,el){
   if(a=='kes'){var d3=C.disc&&C.disc[+v];if(!d3)return;var ak=window.__kk&&window.__kk.addBook;if(ak){toast(ak({t:d3.t,a:d3.a||'',g:d3.g||'',st:'okuyacagim'})?'Okuyacaklarına eklendi.':'Zaten kitaplığında.');setTimeout(function(){pull().then(draw);},1500);}return;}
   if(a=='et'){UI.et=v;draw();return;}
   if(a=='oj'){var j2=C.join.some(function(x){return x.user_id==m;});if(j2){C.join=C.join.filter(function(x){return x.user_id!=m;});draw();await op(KK.sb.from('ortak_join').delete().eq('user_id',m));}else{C.join.push({user_id:m});draw();await op(KK.sb.from('ortak_join').insert({}));}return;}
-  if(a=='osave'){var t1=val('o_t');if(!t1){toast('Kitap adı gerekli.');return;}var r4=await op(KK.sb.from('settings').upsert({key:'ortak',value:{t:t1.slice(0,80),a:val('o_a').slice(0,80)}}),'Yalnızca yönetici değiştirebilir.');if(r4){await sync();toast('Ortak kitap güncellendi.');}return;}
+  if(a=='osave'){var t1=val('o_t');if(!t1){toast('Kitap adı gerekli.');return;}var r4=await op(KK.sb.from('settings').upsert({key:'ortak',value:{t:t1.slice(0,80),a:val('o_a').slice(0,80)}}),'Ortak kitap kaydedilemedi.');if(r4){await sync();toast('Ortak kitap güncellendi.');}return;}
   if(a=='goal'){var g=parseInt(val('g_n'),10);if(!(g>0&&g<1000)){toast('Geçerli bir sayı gir.');return;}var r5=await op(KK.sb.from('profiles').update({goal:g}).eq('id',m));if(r5){await sync();toast('Hedef kaydedildi.');}return;}
   if(a=='chal'){var ck=el.checked;if(ck){C.chal.push(v);await op(KK.sb.from('user_chal').insert({key:v}));}else{C.chal=C.chal.filter(function(x){return x!=v;});await op(KK.sb.from('user_chal').delete().eq('key',v).eq('user_id',m));}return;}
   if(a=='evadd'){var et=val('e_t');if(!et){toast('Etkinlik adı gerekli.');return;}UI.busy=true;try{var d4=await fn('event',{title:et,event_date:val('e_d')||null,note:val('e_n')});if(d4){['e_t','e_d','e_n'].forEach(function(k){$$(k)&&($$(k).value='');});await sync();}}catch(e){toast('Etkinlik eklenemedi.');}UI.busy=false;return;}
@@ -267,7 +271,7 @@ async function act(a,v,el){
 document.addEventListener('click',function(e){
   if(!on())return;var t=e.target&&e.target.closest?e.target.closest('[data-c],[data-x="kfav"],#ksave'):null;if(!t)return;
   if(t.id=='ksave'){e.stopImmediatePropagation();var v0=val('kurum');if(!v0){toast('Kurum adı boş olamaz.');return;}
-    op(KK.sb.from('settings').upsert({key:'kurum',value:v0.slice(0,60)}),'Kurum adını yalnızca yönetici değiştirebilir.').then(function(r){if(r){S.kurum=v0.slice(0,60);applyKurum();toast('Kurum adı güncellendi.');}});return;}
+    op(KK.sb.from('settings').upsert({key:'kurum',value:v0.slice(0,60)}),'Kurum adı kaydedilemedi.').then(function(r){if(r){S.kurum=v0.slice(0,60);applyKurum();toast('Kurum adı güncellendi.');}});return;}
   if(t.getAttribute('data-x')=='kfav'){e.stopImmediatePropagation();var nid=+hash().replace('kitap-',''),bu=KK.map&&KK.map[nid];if(!bu)return;
     var has=C.favs.indexOf(bu)>=0;if(has)C.favs=C.favs.filter(function(x){return x!=bu;});else C.favs.push(bu);bookTweaks();
     op(has?KK.sb.from('book_favs').delete().eq('book_id',bu):KK.sb.from('book_favs').insert({book_id:bu}));return;}
