@@ -16,7 +16,7 @@ function hcol(t){var h=0;t=String(t||'');for(var i=0;i<t.length;i++)h=(h*31+t.ch
 function cv(t){return '<div class="cv" style="background:'+hcol(t)+'">'+E(t)+'</div>';}
 function top2(t){return '<div class="top"><img src="logo.png" alt=""><div><h1>'+t+'</h1><p class="small kurum"></p></div></div>';}
 function ago(iso){var d=(Date.now()-Date.parse(iso))/1000;if(isNaN(d))return '';if(d<60)return 'şimdi';if(d<3600)return Math.floor(d/60)+' dk önce';if(d<86400)return Math.floor(d/3600)+' sa önce';return Math.floor(d/86400)+' gün önce';}
-function av(n,i){return '<div class="av'+(i%2?' r':'')+'">'+E(String(n||'?').charAt(0))+'</div>';}
+function av(n,i,uid){var a=uid&&C.av&&C.av[uid];if(a&&/^data:image\/jpeg;base64,/.test(a))return '<div class="av" style="padding:0;overflow:hidden"><img src="'+a+'" alt="" style="width:100%;height:100%;object-fit:cover"></div>';return '<div class="av'+(i%2?' r':'')+'">'+E(String(n||'?').charAt(0))+'</div>';}
 function isAdmin(){return true;}
 function isAdminOld(){var p=C.profiles.slice().sort(function(a,b){return a.created_at<b.created_at?-1:1;})[0];return !!(p&&p.id==me());}
 function myBooks(){return C.books.filter(function(b){return b.user_id==me();});}
@@ -27,7 +27,7 @@ function q(p){return p.then(function(r){return r.error?[]:(r.data||[]);},functio
 async function pull(){
   if(!on())return;var s=KK.sb;
   var R=await Promise.all([
-    q(s.from('profiles').select('id,display_name,goal,created_at')),
+    q(s.from('profiles').select('id,display_name,goal,created_at,avatar')),
     q(s.from('post_likes').select('post_id,user_id')),
     q(s.from('post_saves').select('post_id')),
     q(s.from('comments').select('id,post_id,user_id,body,created_at').order('created_at')),
@@ -46,7 +46,7 @@ async function pull(){
     q(s.from('books').select('id,user_id,title,author,genre,shelf,rating,review,created_at')),
     q(s.from('book_favs').select('book_id'))
   ]);
-  C.profiles=R[0];C.names={};R[0].forEach(function(p){C.names[p.id]=p.display_name;});
+  C.profiles=R[0];C.names={};C.av={};R[0].forEach(function(p){C.names[p.id]=p.display_name;if(p.avatar)C.av[p.id]=p.avatar;});
   C.likes=R[1];C.saves=R[2];C.comments=R[3];C.follows=R[4];C.clubs=R[5];C.members=R[6];C.cols=R[7];C.items=R[8];
   C.events=R[9];C.reps=R[10];C.set={};R[11].forEach(function(x){C.set[x.key]=x.value;});C.join=R[12];C.chal=R[13].map(function(x){return x.key;});
   C.msgs=R[14];C.notes=R[15];C.books=R[16];C.favs=R[17].map(function(x){return x.book_id;});
@@ -76,7 +76,7 @@ window.postHTML=function(p,i){
   var liked=C.likes.some(function(l){return l.post_id==pid&&l.user_id==me();});
   var saved=C.saves.some(function(x){return x.post_id==pid;});
   var cm=C.comments.filter(function(c){return c.post_id==pid;});
-  var h='<article class="card post"><div class="ph">'+av(p.n,i)+'<div><b>'+E(p.n)+'</b><span class="small">'+E(p.t)+'</span></div></div><div>'+E(p.x)+'</div>'+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
+  var h='<article class="card post"><div class="ph">'+av(p.n,i,p.uid)+'<div><b>'+E(p.n)+'</b><span class="small">'+E(p.t)+'</span></div></div><div>'+E(p.x)+'</div>'+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
    +'<div class="acts"><button data-c="like" data-v="'+pid+'" class="'+(liked?'on':'')+'">♥ '+n+'</button><button data-c="cm" data-v="'+pid+'" class="'+(UI.ct==pid?'on':'')+'">Yorum'+(cm.length?' '+cm.length:'')+'</button><button data-c="save" data-v="'+pid+'" class="'+(saved?'on':'')+'">Kaydet</button><button class="sp" data-x="rep" data-v="'+i+'">Şikâyet et</button></div>';
   if(UI.ct==pid){
     h+='<div style="margin-top:10px;border-top:1px solid var(--line,#e6dfc8);padding-top:10px">';
@@ -96,7 +96,7 @@ function clubs(){
 function readers(){
   var ps=C.profiles.filter(function(p){return p.id!=me();});
   return top2('Okurlar')+(ps.length?ps.map(function(p,i){var bk=C.books.filter(function(b){return b.user_id==p.id;}).length,fo=C.follows.filter(function(f){return f.followee==p.id;}).length,f=C.follows.some(function(x){return x.followee==p.id&&x.follower==me();});
-    return '<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px">'+av(p.display_name,i)+'<div style="flex:1"><b>'+E(p.display_name)+'</b><div class="small">'+bk+' kitap · '+fo+' takipçi</div></div><button class="btn ghost" data-c="dm" data-v="'+p.id+'">Mesaj</button><button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+p.id+'">'+(f?'Takipte':'Takip et')+'</button></div>';}).join(''):empty('Henüz başka okur yok. Arkadaşlarını davet et.'));
+    return '<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px">'+av(p.display_name,i,p.id)+'<div style="flex:1"><b>'+E(p.display_name)+'</b><div class="small">'+bk+' kitap · '+fo+' takipçi</div></div><button class="btn ghost" data-c="dm" data-v="'+p.id+'">Mesaj</button><button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+p.id+'">'+(f?'Takipte':'Takip et')+'</button></div>';}).join(''):empty('Henüz başka okur yok. Arkadaşlarını davet et.'));
 }
 function collectionsPage(){
   var mine=C.cols.filter(function(c){return c.user_id==me();}),bs=myBooks();
@@ -150,7 +150,7 @@ function messages(){
   var l=Object.keys(peers).map(function(k){return peers[k];}).sort(function(a,b){return a.last.created_at<b.last.created_at?1:-1;});
   var others=C.profiles.filter(function(p){return p.id!=m;});
   h+='<div class="card"><div style="display:flex;gap:8px"><select id="mto">'+others.map(function(p){return '<option value="'+p.id+'">'+E(p.display_name)+'</option>';}).join('')+'</select><button class="btn" data-c="mnew"'+(others.length?'':' disabled')+'>Yeni mesaj</button></div>'+(others.length?'':'<div class="small" style="margin-top:6px">Henüz mesajlaşacak başka okur yok.</div>')+'</div><div style="margin-top:12px">';
-  h+=l.length?l.map(function(p,i){return '<button class="card" style="width:100%;text-align:left;margin-bottom:8px;display:flex;gap:12px;align-items:center" data-c="open" data-v="'+p.id+'">'+av(nm(p.id),i)+'<div style="flex:1;min-width:0"><b>'+E(nm(p.id))+'</b>'+(p.un?' <span class="small" style="color:#D62839">'+p.un+' yeni</span>':'')+'<div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+E(p.last.body)+'</div></div></button>';}).join(''):empty('Henüz mesajın yok.');
+  h+=l.length?l.map(function(p,i){return '<button class="card" style="width:100%;text-align:left;margin-bottom:8px;display:flex;gap:12px;align-items:center" data-c="open" data-v="'+p.id+'">'+av(nm(p.id),i,p.id)+'<div style="flex:1;min-width:0"><b>'+E(nm(p.id))+'</b>'+(p.un?' <span class="small" style="color:#D62839">'+p.un+' yeni</span>':'')+'<div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+E(p.last.body)+'</div></div></button>';}).join(''):empty('Henüz mesajın yok.');
   return h+'</div>';
 }
 function goalOf(){var p=C.profiles.filter(function(x){return x.id==me();})[0];var g=p&&p.goal>0?p.goal:24,c=myBooks().filter(function(b){return b.shelf=='okudum';}).length;return{g:g,c:c,p:Math.min(100,Math.round(c*100/g))};}
@@ -203,8 +203,10 @@ function draw(){
     if(id=='ara'&&$$('aq')){$$('ares').innerHTML=searchHTML($$('aq').value);}}
   else if(/^kitap-/.test(id)){bookTweaks();}
   else if(id=='ayarlar'){var k=$$('kurum');if(k){k.value=S.kurum||'';if(!isAdmin()){k.disabled=true;}}}
+  if(id=='profil')avatarUI();
   applyKurum();rightPanel();
 }
+function avatarUI(){var t=document.querySelector('#col .top .av');if(!t||document.getElementById('avin'))return;var a=C.av&&C.av[me()];var w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px';t.parentNode.insertBefore(w,t);t.style.cssText+=';padding:0;overflow:hidden';if(a&&/^data:image\/jpeg;base64,/.test(a)){t.innerHTML='<img src="'+a+'" alt="" style="width:100%;height:100%;object-fit:cover">';}w.appendChild(t);var l=document.createElement('label');l.className='small';l.style.cssText='cursor:pointer;color:var(--red,#b3122b);text-decoration:underline';l.innerHTML='Fotoğraf değiştir<input type="file" id="avin" accept="image/*" style="display:none">';w.appendChild(l);}
 function bookTweaks(){
   var nid=+hash().replace('kitap-',''),uuid=KK.map&&KK.map[nid];if(!uuid)return;
   var f=document.querySelector('[data-x="kfav"]');if(f)f.textContent=C.favs.indexOf(uuid)>=0?'Kaydedilenlerden çıkar':'Kaydet';
@@ -280,5 +282,5 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){if(!on())return;if(e.target&&e.target.id=='aq'){e.stopImmediatePropagation();var r=$$('ares');if(r)r.innerHTML=searchHTML(e.target.value);}},true);
 document.addEventListener('keydown',function(e){if(!on()||e.key!='Enter')return;var i=e.target&&e.target.id;
   if(i&&i.indexOf('ci_')==0){e.preventDefault();act('csend',i.slice(3),null);}else if(i=='mi'){e.preventDefault();act('msend',null,null);}},true);
-document.addEventListener('change',function(e){if(!on())return;var t=e.target;if(t&&t.id=='rf2'&&t.files[0]){shrink(t.files[0],function(d){UI.img=d;var p=$$('rp2');if(p)p.innerHTML='<img src="'+d+'" alt="" style="max-width:100%;border-radius:4px;margin-bottom:8px">';});}},true);
+document.addEventListener('change',function(e){if(!on())return;var t=e.target;if(t&&t.id=='avin'&&t.files[0]){var f=t.files[0];var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var S0=192,s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2,cv=document.createElement('canvas');cv.width=S0;cv.height=S0;cv.getContext('2d').drawImage(im,sx,sy,s,s,0,0,S0,S0);var d=cv.toDataURL('image/jpeg',0.8);toast('Fotoğraf kontrol ediliyor…');KK.sb.functions.invoke('gorsel-ekle',{body:{kind:'avatar',img:d}}).then(async function(r){var o=r.data;if(r.error&&r.error.context&&r.error.context.json){try{o=await r.error.context.json();}catch(_e){}}if(o&&o.status=='ok'){C.av=C.av||{};C.av[me()]=d;window.route();toast('Profil fotoğrafın güncellendi.');}else if(o&&o.status=='rejected'){toast(o.unchecked?'Fotoğraf şu an kontrol edilemedi, tekrar dene.':'Bu fotoğraf uygun bulunmadı.');}else toast('Fotoğraf yüklenemedi.');},function(){toast('Fotoğraf yüklenemedi.');});};im.onerror=function(){toast('Fotoğraf okunamadı.');};im.src=rd.result;};rd.readAsDataURL(f);return;}if(t&&t.id=='rf2'&&t.files[0]){shrink(t.files[0],function(d){UI.img=d;var p=$$('rp2');if(p)p.innerHTML='<img src="'+d+'" alt="" style="max-width:100%;border-radius:4px;margin-bottom:8px">';});}},true);
 })();
