@@ -85,4 +85,11 @@ var _a=window.akis;
 window.akis=function(){var h=_a();
   if(KK.on&&KK.on()){h=h.replace('<div class="tabs">',function(){return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn ghost" data-pz="open" data-v="inceleme">✍️ İnceleme Yaz</button><button class="btn ghost" data-pz="open" data-v="alinti">❝ Alıntı Paylaş</button><button class="btn ghost" data-pz="open" data-v="okuma">📖 Okuma Kaydet</button></div><div class="tabs">';});}
   return h;};
+
+/* kapak yoksa Google Books'tan bul ve kaydet */
+(function(){var tried=false,n=0,t=setInterval(function(){if(++n>40){clearInterval(t);return;}
+  if(tried||!KK.on||!KK.on()||!KK.cache||!KK.cache.length)return;tried=true;clearInterval(t);
+  var need=KK.cache.filter(function(b){return !b.cover&&b.t;}).slice(0,12);if(!need.length)return;
+  Promise.all(need.map(function(b){return fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GB+'&q='+encodeURIComponent('intitle:'+b.t+(b.a?' inauthor:'+b.a.split(',')[0]:''))).then(function(r){return r.json();}).then(function(j){var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];if(it)b.cover=it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');}).catch(function(){});})).then(function(){
+    if(need.some(function(b){return b.cover;})){KK.saveBooks(KK.cache.slice());setTimeout(function(){if(window.route)window.route();},800);}});},3000);})();
 })();
