@@ -9,7 +9,7 @@ var ST={k:'',bk:null,rt:0,tg:[],st:'okuyorum',res:[],msg:'',busy:false,tm:0};
 function E(s){return esc(String(s==null?'':s));}
 function hcol(t){var h=0;t=String(t||'');for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return PAL[h%PAL.length];}
 function stars(n,big){var s='';for(var i=1;i<=5;i++)s+='<span style="color:'+(i<=n?'#c9a227':'#ccc')+(big?';font-size:28px;cursor:pointer;padding:0 2px" data-pz="star" data-v="'+i+'"':'"')+'>★</span>';return s;}
-function chip(p){return '<div class="bk" style="margin-top:8px"><div class="cv" style="background:'+hcol(p.bt)+'">'+E(p.bt)+'</div><div style="min-width:0"><b>'+E(p.bt)+'</b><div class="small">'+E(p.ba)+'</div></div></div>';}
+function chip(p){var bi=window.__kkBk?window.__kkBk(p.bt,p.ba):-1;return '<div class="bk" '+(bi>=0?'data-c="bkgo" data-v="'+bi+'" ':'')+'style="margin-top:8px;cursor:pointer"><div class="cv" style="background:'+hcol(p.bt)+'">'+E(p.bt)+'</div><div style="min-width:0"><b>'+E(p.bt)+'</b><div class="small">'+E(p.ba)+'</div></div></div>';}
 var LBL={inceleme:'İnceleme',alinti:'Alıntı',okuma:'Okuma kaydı'};
 window.__pzCard=function(p){
   var h='<div class="small" style="margin-top:6px;font-weight:600;color:#8B2635">'+(LBL[p.k]||'')+'</div>';
