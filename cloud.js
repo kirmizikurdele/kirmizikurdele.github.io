@@ -133,6 +133,13 @@ var GBK='AIzaSyD1wMEFzDxt9Mzvv_UJwz8Ww8hRoUaJx2Q';C.cov=C.cov||{};C.covT=C.covT|
 function fillCovers(list){var need=list.filter(function(b){return !b.cover&&!C.cov[b.id]&&!C.covT[b.id];}).slice(0,12);if(!need.length)return;
   need.forEach(function(b){C.covT[b.id]=1;});
   Promise.all(need.map(function(b){return fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GBK+'&q='+encodeURIComponent('intitle:'+b.title+(b.author?' inauthor:'+String(b.author).split(',')[0]:''))).then(function(r){return r.json();}).then(function(j){var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];if(it)C.cov[b.id]=it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');}).catch(function(){});})).then(function(){if(need.some(function(b){return C.cov[b.id];})&&(UI.rp||UI.bk!=null))draw();});}
+C.cv2=C.cv2||{};
+window.__kkCovFor=function(t,a){t=String(t||'');var k=t.toLowerCase(),r='';
+  C.books.forEach(function(x){if(!r&&String(x.title).toLowerCase()==k&&/^(https:|data:image\/jpeg;base64,)/.test(x.cover||''))r=x.cover;});
+  (KK.cache||[]).forEach(function(x){if(!r&&String(x.t).toLowerCase()==k&&/^(https:|data:image\/jpeg;base64,)/.test(x.cover||''))r=x.cover;});
+  if(r)return r;if(C.cv2[k]!==undefined)return C.cv2[k];C.cv2[k]='';
+  fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GBK+'&q='+encodeURIComponent('intitle:'+t+(a?' inauthor:'+String(a).split(',')[0]:''))).then(function(r){return r.json();}).then(function(j){var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];if(it){C.cv2[k]=it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');try{draw();}catch(e){}}}).catch(function(){});
+  return '';};
 function bcov(b){var u0=b.cover||C.cov[b.id]||'';b={id:b.id,title:b.title,author:b.author,rating:b.rating,cover:u0};var u=b.cover&&/^(https:|data:image\/jpeg;base64,)/.test(b.cover)?b.cover:'';return '<div class="bc"'+BA(b.title,b.author)+'>'+(u?'<img class="bcv" src="'+A(u)+'" alt="" loading="lazy" style="object-fit:cover;background:'+hcol(b.title)+'">':'<div class="bcv" style="background:'+hcol(b.title)+'">'+E(b.title)+'</div>')+'<b>'+E(b.title)+'</b><span class="small">'+E(b.author||'')+'</span>'+(b.rating>0?'<span class="stars" style="color:#c9a227">'+'★'.repeat(Math.round(b.rating))+'</span>':'')+'</div>';}
 function readerProfile(id){
   var p=C.profiles.filter(function(x){return x.id==id;})[0];if(!p){UI.rp=null;return readers();}
