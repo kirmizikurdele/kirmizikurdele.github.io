@@ -11,6 +11,21 @@ function A(s){return E(s).replace(/"/g,'&quot;');}
 function me(){return KK.user&&KK.user.id;}
 function on(){return !!(KK.on&&KK.on()&&KK.user);}
 function nm(id){return C.names[id]||'Okur';}
+function mutual(id){var m=me();return C.follows.some(function(f){return f.follower==m&&f.followee==id;})&&C.follows.some(function(f){return f.follower==id&&f.followee==m;});}
+var NOMSG='<span class="small" style="max-width:150px">Mesaj için karşılıklı takip gerekir</span>';
+function myClubs(){return C.clubs.filter(function(c){return C.members.some(function(x){return x.club_id==c.id&&x.user_id==me();});});}
+function askTarget(){return new Promise(function(res){
+  if(window.__kkTarget!==undefined){var t0=window.__kkTarget;window.__kkTarget=undefined;return res(t0);}
+  var cl=myClubs();if(!cl.length)return res(null);
+  var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML='<div class="card" style="width:100%;max-width:480px;margin:0;border-radius:16px 16px 0 0"><h3 style="font-size:17px;margin-bottom:10px">Nerede paylaşılsın?</h3><button class="btn" data-t="0" style="width:100%;margin-bottom:8px">🌍 Herkes</button>'+cl.map(function(c){return '<button class="btn ghost" data-t="'+c.id+'" style="width:100%;margin-bottom:8px">👥 '+E(c.name)+'</button>';}).join('')+'</div>';
+  d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-t]');if(!b)return;d.remove();res(+b.getAttribute('data-t')||null);});
+  document.body.appendChild(d);});}
+var wrapT=setInterval(function(){if(!(window.KK&&KK.sb&&KK.sb.functions&&KK.sb.functions.invoke))return;clearInterval(wrapT);
+  var o=KK.sb.functions.invoke.bind(KK.sb.functions);
+  KK.sb.functions.invoke=async function(name,opt){
+    if(name=='gonderi-ekle'||name=='paylasim-ekle'){var t=await askTarget();try{await KK.sb.rpc('set_post_club',{c:t});}catch(e){}}
+    return o(name,opt);};},400);
 function NL(id,t){return '<button class="link" data-c="rpgo" data-v="'+id+'" style="font:inherit;font-weight:700;padding:0;text-decoration:none;color:inherit;text-align:left">'+E(t||nm(id))+'</button>';}
 var BR=[];function breg(t,a){var k=t+'|'+(a||''),i=-1;BR.forEach(function(x,j){if(x.k==k)i=j;});if(i<0){BR.push({k:k,t:t,a:a||''});i=BR.length-1;}return i;}
 window.__kkBk=breg;
@@ -80,7 +95,7 @@ window.postHTML=function(p,i){
   var liked=C.likes.some(function(l){return l.post_id==pid&&l.user_id==me();});
   var saved=C.saves.some(function(x){return x.post_id==pid;});
   var cm=C.comments.filter(function(c){return c.post_id==pid;});
-  var h='<article class="card post"><div class="ph">'+av(p.n,i,p.uid)+'<div><b>'+NL(p.uid,p.n)+'</b><span class="small">'+E(p.t)+'</span></div></div>'+(window.__pzCard&&p.k&&p.k!='ileti'?window.__pzCard(p):'<div>'+E(p.x)+'</div>')+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
+  var h='<article class="card post"><div class="ph">'+av(p.n,i,p.uid)+'<div><b>'+NL(p.uid,p.n)+'</b><span class="small">'+E(p.t)+(p.cl?' · 👥 '+E((C.clubs.filter(function(c){return c.id==p.cl;})[0]||{}).name||'Kulüp'):'')+'</span></div></div>'+(window.__pzCard&&p.k&&p.k!='ileti'?window.__pzCard(p):'<div>'+E(p.x)+'</div>')+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
    +'<div class="acts"><button data-c="like" data-v="'+pid+'" class="'+(liked?'on':'')+'">♥ '+n+'</button><button data-c="cm" data-v="'+pid+'" class="'+(UI.ct==pid?'on':'')+'">Yorum'+(cm.length?' '+cm.length:'')+'</button><button data-c="save" data-v="'+pid+'" class="'+(saved?'on':'')+'">Kaydet</button><button class="sp" data-x="rep" data-v="'+i+'">Şikâyet et</button></div>';
   if(UI.ct==pid){
     h+='<div style="margin-top:10px;border-top:1px solid var(--line,#e6dfc8);padding-top:10px">';
@@ -96,8 +111,12 @@ function clubPage(id){
   var ms=C.members.filter(function(x){return x.club_id==id;}),mine=ms.some(function(x){return x.user_id==me();});
   var h=top2(E(c.name))+'<button class="link" data-c="clubback" style="margin-bottom:10px">← Kulüplere dön</button><div class="card"><h3 style="font-size:18px">'+E(c.name)+'</h3>'+(c.description?'<div style="margin-top:4px">'+E(c.description)+'</div>':'')+'<div class="small" style="margin-top:6px">'+ms.length+' üye · kuran '+NL(c.owner)+'</div><div style="margin-top:10px"><button class="btn'+(mine?' ghost':'')+'" data-c="club" data-v="'+c.id+'">'+(mine?'Üyesin (ayrıl)':'Katıl')+'</button></div></div>';
   h+='<h3 style="font-size:16px;margin:14px 0 8px">Üyeler ('+ms.length+')</h3>'+(ms.length?ms.map(function(x,i){return '<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">'+av(nm(x.user_id),i,x.user_id)+'<div style="flex:1">'+NL(x.user_id)+(x.user_id==c.owner?' <span class="small">· kurucu</span>':'')+'</div></div>';}).join(''):empty('Henüz üye yok.'));
-  var inv=C.profiles.filter(function(p){return p.id!=me()&&!ms.some(function(x){return x.user_id==p.id;});});
-  if(mine)h+='<h3 style="font-size:16px;margin:14px 0 8px">Okur davet et</h3>'+(inv.length?inv.map(function(p,i){return '<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">'+av(p.display_name,i,p.id)+'<div style="flex:1">'+NL(p.id,p.display_name)+'</div><button class="btn ghost" data-c="clubinv" data-v="'+p.id+'">Davet et</button></div>';}).join(''):empty('Davet edilecek başka okur kalmadı.'));
+  if(mine){h+='<div class="card" style="margin-top:12px"><h3 style="font-size:16px;margin-bottom:8px">Kulübe paylaş</h3><textarea id="clpost" maxlength="1000" placeholder="Kulüp üyeleriyle bir şey paylaş…"></textarea><div style="text-align:right;margin-top:8px"><button class="btn" data-c="clpub" data-v="'+c.id+'">Paylaş</button></div></div>';}
+  var cps=((S.posts&&S.posts.own)||[]).map(function(x,i){return [x,i];}).filter(function(x){return x[0].cl==id;});
+  if(cps.length)h+='<h3 style="font-size:16px;margin:14px 0 8px">Kulüp paylaşımları</h3>'+cps.map(function(x){return window.postHTML(x[0],x[1]);}).join('');
+  else if(mine)h+=empty('Henüz kulüp paylaşımı yok. İlk paylaşımı sen yap.');
+  var inv=C.profiles.filter(function(p){return p.id!=me()&&!ms.some(function(x){return x.user_id==p.id;})&&mutual(p.id);});
+  if(mine)h+='<h3 style="font-size:16px;margin:14px 0 8px">Okur davet et</h3>'+(inv.length?inv.map(function(p,i){return '<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">'+av(p.display_name,i,p.id)+'<div style="flex:1">'+NL(p.id,p.display_name)+'</div><button class="btn ghost" data-c="clubinv" data-v="'+p.id+'">Davet et</button></div>';}).join(''):empty('Davet için önce okurlarla karşılıklı takipleşmen gerekir.'));
   return h;
 }
 function clubs(){
@@ -115,7 +134,7 @@ function bcov(b){var u0=b.cover||C.cov[b.id]||'';b={id:b.id,title:b.title,author
 function readerProfile(id){
   var p=C.profiles.filter(function(x){return x.id==id;})[0];if(!p){UI.rp=null;return readers();}
   var bks=C.books.filter(function(b){return b.user_id==id;}),fo=C.follows.filter(function(f){return f.followee==id;}).length,f=C.follows.some(function(x){return x.followee==id&&x.follower==me();});
-  var h=top2(E(p.display_name))+'<button class="link" data-c="rpback" style="margin-bottom:10px">← Okurlara dön</button><div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+av(p.display_name,0,p.id)+'<div style="flex:1"><b>'+E(p.display_name)+'</b><div class="small">'+bks.length+' kitap · '+fo+' takipçi'+(p.goal?' · hedef '+E(p.goal)+' kitap':'')+'</div></div>'+(id==me()?'':'<button class="btn ghost" data-c="dm" data-v="'+id+'">Mesaj</button><button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+id+'">'+(f?'Takipte':'Takip et')+'</button>')+'</div>';
+  var h=top2(E(p.display_name))+'<button class="link" data-c="rpback" style="margin-bottom:10px">← Okurlara dön</button><div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+av(p.display_name,0,p.id)+'<div style="flex:1"><b>'+E(p.display_name)+'</b><div class="small">'+bks.length+' kitap · '+fo+' takipçi'+(p.goal?' · hedef '+E(p.goal)+' kitap':'')+'</div></div>'+(id==me()?'':(mutual(id)?'<button class="btn ghost" data-c="dm" data-v="'+id+'">Mesaj</button>':NOMSG)+'<button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+id+'">'+(f?'Takipte':'Takip et')+'</button>')+'</div>';
   [['okuyorum','Şu an okuyor'],['okudum','Okudu'],['okuyacagim','Okuyacağı']].forEach(function(g){var l=bks.filter(function(b){return b.shelf==g[0];});if(l.length)h+='<h3 style="font-size:16px;margin:14px 0 8px">'+g[1]+' ('+l.length+')</h3><div class="grid">'+l.map(bcov).join('')+'</div>';});
   if(!bks.length)h+=empty('Henüz kitap eklememiş.');
   setTimeout(function(){fillCovers(bks);},0);
@@ -140,7 +159,7 @@ function readers(){
   if(UI.rp)return readerProfile(UI.rp);
   var ps=C.profiles.filter(function(p){return p.id!=me();});
   return top2('Okurlar')+(ps.length?ps.map(function(p,i){var bk=C.books.filter(function(b){return b.user_id==p.id;}).length,fo=C.follows.filter(function(f){return f.followee==p.id;}).length,f=C.follows.some(function(x){return x.followee==p.id&&x.follower==me();});
-    return '<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><button data-c="rp" data-v="'+p.id+'" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit">'+av(p.display_name,i,p.id)+'<div style="flex:1;min-width:0"><b>'+E(p.display_name)+'</b><div class="small">'+bk+' kitap · '+fo+' takipçi · profili gör</div></div></button><button class="btn ghost" data-c="dm" data-v="'+p.id+'">Mesaj</button><button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+p.id+'">'+(f?'Takipte':'Takip et')+'</button></div>';}).join(''):empty('Henüz başka okur yok. Arkadaşlarını davet et.'));
+    return '<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><button data-c="rp" data-v="'+p.id+'" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit">'+av(p.display_name,i,p.id)+'<div style="flex:1;min-width:0"><b>'+E(p.display_name)+'</b><div class="small">'+bk+' kitap · '+fo+' takipçi · profili gör</div></div></button>'+(mutual(p.id)?'<button class="btn ghost" data-c="dm" data-v="'+p.id+'">Mesaj</button>':'')+'<button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+p.id+'">'+(f?'Takipte':'Takip et')+'</button></div>';}).join(''):empty('Henüz başka okur yok. Arkadaşlarını davet et.'));
 }
 function collectionsPage(){
   var mine=C.cols.filter(function(c){return c.user_id==me();}),bs=myBooks();
@@ -194,8 +213,8 @@ function messages(){
   }
   var peers={};C.msgs.forEach(function(x){var o=x.from_id==m?x.to_id:x.from_id;(peers[o]=peers[o]||{id:o,last:x,un:0});peers[o].last=x;if(x.to_id==m&&!x.read)peers[o].un++;});
   var l=Object.keys(peers).map(function(k){return peers[k];}).sort(function(a,b){return a.last.created_at<b.last.created_at?1:-1;});
-  var others=C.profiles.filter(function(p){return p.id!=m;});
-  h+='<div class="card"><div style="display:flex;gap:8px"><select id="mto">'+others.map(function(p){return '<option value="'+p.id+'">'+E(p.display_name)+'</option>';}).join('')+'</select><button class="btn" data-c="mnew"'+(others.length?'':' disabled')+'>Yeni mesaj</button></div>'+(others.length?'':'<div class="small" style="margin-top:6px">Henüz mesajlaşacak başka okur yok.</div>')+'</div><div style="margin-top:12px">';
+  var others=C.profiles.filter(function(p){return p.id!=m&&mutual(p.id);});
+  h+='<div class="card"><div style="display:flex;gap:8px"><select id="mto">'+others.map(function(p){return '<option value="'+p.id+'">'+E(p.display_name)+'</option>';}).join('')+'</select><button class="btn" data-c="mnew"'+(others.length?'':' disabled')+'>Yeni mesaj</button></div>'+(others.length?'':'<div class="small" style="margin-top:6px">Mesajlaşmak için okurlarla karşılıklı takipleşmen gerekir. Okurlar sayfasından takip et; onlar da seni takip edince yazışabilirsiniz.</div>')+'</div><div style="margin-top:12px">';
   h+=l.length?l.map(function(p,i){return '<button class="card" style="width:100%;text-align:left;margin-bottom:8px;display:flex;gap:12px;align-items:center" data-c="open" data-v="'+p.id+'">'+av(nm(p.id),i,p.id)+'<div style="flex:1;min-width:0"><b>'+E(nm(p.id))+'</b>'+(p.un?' <span class="small" style="color:#D62839">'+p.un+' yeni</span>':'')+'<div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+E(p.last.body)+'</div></div></button>';}).join(''):empty('Henüz mesajın yok.');
   return h+'</div>';
 }
@@ -314,11 +333,13 @@ async function act(a,v,el){
   if(a=='fol'){var f=C.follows.some(function(x){return x.followee==v&&x.follower==m;});
     if(f){C.follows=C.follows.filter(function(x){return !(x.followee==v&&x.follower==m);});draw();await op(KK.sb.from('follows').delete().eq('follower',m).eq('followee',v));}
     else{C.follows.push({follower:m,followee:v});draw();await op(KK.sb.from('follows').insert({followee:v}));}return;}
-  if(a=='dm'){UI.chat=v;location.hash='mesajlar';draw();return;}
+  if(a=='dm'){if(!mutual(v)){toast('Mesajlaşmak için birbirinizi takip etmelisiniz.');return;}UI.chat=v;location.hash='mesajlar';draw();return;}
   if(a=='open'){UI.chat=v;draw();return;}
-  if(a=='mnew'){var to=$$('mto');if(to&&to.value){UI.chat=to.value;draw();}return;}
+  if(a=='mnew'){var to=$$('mto');if(to&&to.value&&mutual(to.value)){UI.chat=to.value;draw();}return;}
   if(a=='mback'){UI.chat=null;draw();return;}
   if(a=='msend'){var b=val('mi');if(!b||!UI.chat)return;var tmp={id:-Date.now(),from_id:m,to_id:UI.chat,body:b,created_at:new Date().toISOString(),read:false};C.msgs.push(tmp);draw();var r=await op(KK.sb.from('messages').insert({to_id:UI.chat,body:b}),'Mesaj gönderilemedi.');if(!r)C.msgs=C.msgs.filter(function(x){return x!==tmp;});await pull();draw();return;}
+  if(a=='clpub'){var tx=val('clpost');if(!tx||UI.busy)return;UI.busy=true;window.__kkTarget=+v;try{var rr=await KK.sb.functions.invoke('gonderi-ekle',{body:{body:tx}});var dd=rr.data;if(rr.error&&rr.error.context&&rr.error.context.json){try{dd=await rr.error.context.json();}catch(_e){}}
+      if(dd&&dd.status=='ok'||(dd&&dd.id&&dd.status!='rejected')){toast('Kulüpte paylaşıldı.');}else toast((dd&&dd.message)||'Paylaşılamadı. Biraz sonra tekrar dene.');}catch(e){toast('Paylaşılamadı.');}window.__kkTarget=undefined;UI.busy=false;try{await KK.refresh(true);}catch(e){}draw();return;}
   if(a=='clubgo'){UI.cl=+v;draw();window.scrollTo(0,0);return;}
   if(a=='clubback'){UI.cl=null;draw();window.scrollTo(0,0);return;}
   if(a=='clubinv'){var c9=C.clubs.filter(function(x){return x.id==UI.cl;})[0];if(!c9)return;var r9=await op(KK.sb.from('messages').insert({to_id:v,body:'📚 Seni «'+c9.name+'» kulübüne davet ediyorum. Kulüpler sayfasından katılabilirsin.'}),'Davet gönderilemedi.');if(r9)toast('Davet mesajı gönderildi.');return;}
