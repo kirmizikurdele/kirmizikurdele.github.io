@@ -71,7 +71,7 @@ function libSync(b){try{var list=(KK.cache||[]).slice(),key=(b.book_title+'|'+b.
   var st=b.shelf,r=st=='okudum'?(+b.rating||0):0;
   if(f){f.st=st;if(r)f.r=r;}else list.unshift({id:Date.now(),t:b.book_title,a:b.book_author||'',g:'',st:st,r:r,c:'',cover:'',d:new Date().toISOString().slice(0,10)});
   KK.saveBooks(list);}catch(e){}}
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz]'):null;if(!t)return;var a0=t.getAttribute('data-pz');if(a0=='pushon'||a0=='pushno')return;e.stopImmediatePropagation();e.preventDefault();
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz]'):null;if(!t)return;var a0=t.getAttribute('data-pz');if(a0=='pushon'||a0=='pushno'||a0=='pushtest')return;e.stopImmediatePropagation();e.preventDefault();
   var a=t.getAttribute('data-pz'),v=t.getAttribute('data-v');
   if(a=='open')open(v);else if(a=='x')close();
   else if(a=='chg'){ST.bk=null;ST.res=[];ST.msg='';ST.focus=1;bkArea();if(ST.k=='okuma')okArea();}
@@ -109,11 +109,11 @@ function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&
 function pkey(){return 'kk_push_'+(KK.user?KK.user.id:'');}
 async function pushSave(sub){var j=sub.toJSON();var r=await KK.sb.from('push_subs').upsert({user_id:KK.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(r.error)throw r.error;try{localStorage.setItem(pkey(),'1');}catch(e){}}
 async function pushOn(){try{if(!pushOK()){msg('Bu cihazda bildirim desteklenmiyor. Uygulamayı ana ekrana ekleyip oradan aç.');return;}
-  var perm=await Notification.requestPermission();if(perm!=='granted'){msg('Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.');return;}
-  var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
-  await pushSave(sub);msg('Bildirimler açıldı.');if(window.route)window.route();}catch(e){msg('Bildirim açılamadı ('+String((e&&(e.message||e.code))||e).slice(0,60)+'). Biraz sonra tekrar dene.');}}
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz="pushon"],[data-pz="pushno"]'):null;if(!t)return;e.stopImmediatePropagation();e.preventDefault();
-  if(t.getAttribute('data-pz')=='pushon')pushOn();else{try{localStorage.setItem('kk_pushno','1');}catch(x){}if(window.route)window.route();}},true);
+  try{localStorage.setItem('kk_perr','');}catch(x){}var perm=await Notification.requestPermission();if(perm!=='granted'){msg('Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.');return;}
+  var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();if(!sub){try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});}catch(e1){throw new Error('abonelik: '+(e1.message||e1));}}
+  try{await pushSave(sub);}catch(e2){throw new Error('kayıt: '+(e2.message||e2.code||JSON.stringify(e2)));}msg('Bildirimler açıldı.');if(window.route)window.route();}catch(e){var em=String((e&&(e.message||e.code))||e).slice(0,80);try{localStorage.setItem('kk_perr',em);}catch(x){}msg('Bildirim açılamadı ('+em+'). Ayarlar sayfasında ayrıntı var.');if(window.route)window.route();}}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz="pushon"],[data-pz="pushno"],[data-pz="pushtest"]'):null;if(!t)return;e.stopImmediatePropagation();e.preventDefault();
+  if(t.getAttribute('data-pz')=='pushon')pushOn();else if(t.getAttribute('data-pz')=='pushtest'){pushTest();}else{try{localStorage.setItem('kk_pushno','1');}catch(x){}if(window.route)window.route();}},true);
 var _a2=window.akis;
 window.akis=function(){var h=_a2();
   if(KK.on&&KK.on()&&KK.user){var done=false,no=false;try{done=!!localStorage.getItem(pkey())&&window.Notification&&Notification.permission=='granted';no=!!localStorage.getItem('kk_pushno');}catch(e){}
@@ -123,4 +123,12 @@ window.akis=function(){var h=_a2();
 /* izin verilmişse aboneliği sessizce tazele */
 (function(){var n=0,t=setInterval(function(){if(++n>30){clearInterval(t);return;}if(!KK.on||!KK.on()||!KK.user||!pushOK())return;clearInterval(t);
   if(Notification.permission!='granted')return;navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(s){if(s)return pushSave(s);}).catch(function(){});},2500);})();
+
+async function pushTest(){try{var r=await navigator.serviceWorker.ready;await r.showNotification('Kırmızı Kurdele',{body:'Bildirimler bu cihazda çalışıyor.',icon:'icon-192.png'});}catch(e){msg('Test bildirimi gösterilemedi: '+String(e.message||e).slice(0,60));}}
+var _ay2=window.ayarlar;
+window.ayarlar=function(){var h=_ay2();if(!(KK.on&&KK.on()&&KK.user))return h;
+  var perm=window.Notification?Notification.permission:'yok',sa=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),er='';try{er=localStorage.getItem('kk_perr')||'';}catch(e){}
+  var dur={granted:'İzin verildi',denied:'İzin reddedilmiş',default:'Henüz izin istenmedi',yok:'Bu tarayıcıda desteklenmiyor'}[perm]||perm;
+  var c='<div class="card" style="margin-top:14px"><h3 style="font-size:17px;margin-bottom:6px">🔔 Bildirimler</h3><div class="small">Durum: <b>'+dur+'</b> · Ana ekran uygulaması: <b>'+(sa?'evet':'hayır')+'</b>'+(er?'<br>Son hata: '+E(er):'')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-pz="pushon">Bildirimleri aç</button><button class="btn ghost" data-pz="pushtest">Test bildirimi</button></div>'+(perm=='denied'?'<div class="small" style="margin-top:8px">İzin reddedilmiş. iPhone: Ayarlar → Bildirimler → Kırmızı Kurdele → Bildirimlere İzin Ver.</div>':'')+(!sa?'<div class="small" style="margin-top:8px">Bildirim için uygulamayı Safari’den ana ekrana ekleyip oradan açmalısın.</div>':'')+'</div>';
+  return h+c;};
 })();
