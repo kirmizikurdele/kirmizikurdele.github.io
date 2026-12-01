@@ -91,10 +91,20 @@ window.postHTML=function(p,i){
 };
 
 /* ---------- sayfalar ---------- */
+function clubPage(id){
+  var c=C.clubs.filter(function(x){return x.id==id;})[0];if(!c){UI.cl=null;return clubs();}
+  var ms=C.members.filter(function(x){return x.club_id==id;}),mine=ms.some(function(x){return x.user_id==me();});
+  var h=top2(E(c.name))+'<button class="link" data-c="clubback" style="margin-bottom:10px">← Kulüplere dön</button><div class="card"><h3 style="font-size:18px">'+E(c.name)+'</h3>'+(c.description?'<div style="margin-top:4px">'+E(c.description)+'</div>':'')+'<div class="small" style="margin-top:6px">'+ms.length+' üye · kuran '+NL(c.owner)+'</div><div style="margin-top:10px"><button class="btn'+(mine?' ghost':'')+'" data-c="club" data-v="'+c.id+'">'+(mine?'Üyesin (ayrıl)':'Katıl')+'</button></div></div>';
+  h+='<h3 style="font-size:16px;margin:14px 0 8px">Üyeler ('+ms.length+')</h3>'+(ms.length?ms.map(function(x,i){return '<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">'+av(nm(x.user_id),i,x.user_id)+'<div style="flex:1">'+NL(x.user_id)+(x.user_id==c.owner?' <span class="small">· kurucu</span>':'')+'</div></div>';}).join(''):empty('Henüz üye yok.'));
+  var inv=C.profiles.filter(function(p){return p.id!=me()&&!ms.some(function(x){return x.user_id==p.id;});});
+  if(mine)h+='<h3 style="font-size:16px;margin:14px 0 8px">Okur davet et</h3>'+(inv.length?inv.map(function(p,i){return '<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">'+av(p.display_name,i,p.id)+'<div style="flex:1">'+NL(p.id,p.display_name)+'</div><button class="btn ghost" data-c="clubinv" data-v="'+p.id+'">Davet et</button></div>';}).join(''):empty('Davet edilecek başka okur kalmadı.'));
+  return h;
+}
 function clubs(){
+  if(UI.cl)return clubPage(UI.cl);
   var h=top2('Kulüpler')+'<div class="card"><h3 style="font-size:17px;margin-bottom:8px">Kulüp kur</h3><div class="fld"><input type="text" id="cl_n" maxlength="60" placeholder="Kulüp adı"></div><div class="fld"><input type="text" id="cl_d" maxlength="200" placeholder="Kısa açıklama"></div><button class="btn" data-c="clubnew">Kulübü kur</button></div><div style="margin-top:12px">';
   h+=C.clubs.length?C.clubs.map(function(c){var n=C.members.filter(function(m){return m.club_id==c.id;}).length,mine=C.members.some(function(m){return m.club_id==c.id&&m.user_id==me();});
-    return '<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><div style="flex:1"><b>'+E(c.name)+'</b><div class="small">'+E(c.description)+(c.description?' · ':'')+n+' üye · kuran '+NL(c.owner)+'</div></div><button class="btn'+(mine?' ghost':'')+'" data-c="club" data-v="'+c.id+'">'+(mine?'Üyesin':'Katıl')+'</button>'+(c.owner==me()?'<button class="link" data-c="clubdel" data-v="'+c.id+'">Sil</button>':'')+'</div>';}).join(''):empty('Henüz kulüp yok. İlk kulübü sen kur.');
+    return '<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><div style="flex:1;cursor:pointer" data-c="clubgo" data-v="'+c.id+'"><b>'+E(c.name)+' ›</b><div class="small">'+E(c.description)+(c.description?' · ':'')+n+' üye · kuran '+NL(c.owner)+'</div></div><button class="btn'+(mine?' ghost':'')+'" data-c="club" data-v="'+c.id+'">'+(mine?'Üyesin':'Katıl')+'</button>'+(c.owner==me()?'<button class="link" data-c="clubdel" data-v="'+c.id+'">Sil</button>':'')+'</div>';}).join(''):empty('Henüz kulüp yok. İlk kulübü sen kur.');
   return h+'</div>';
 }
 var GBK='AIzaSyD1wMEFzDxt9Mzvv_UJwz8Ww8hRoUaJx2Q';C.cov=C.cov||{};C.covT=C.covT||{};
@@ -277,7 +287,7 @@ function enter(){
 }
 var R0=window.route;
 window.route=function(){var r=R0.apply(this,arguments);try{enter();}catch(e){}return r;};
-window.addEventListener('hashchange',function(){UI.rp=null;UI.bk=null;setTimeout(function(){try{enter();}catch(e){}},0);});
+window.addEventListener('hashchange',function(){UI.rp=null;UI.bk=null;UI.cl=null;setTimeout(function(){try{enter();}catch(e){}},0);});
 // oturum açıldığında ilk veri
 var iv=setInterval(function(){if(on()){clearInterval(iv);last=0;enter();setInterval(function(){if(on()&&!document.hidden&&!UI.busy&&!document.activeElement.matches('input,textarea,select')){pull().then(draw);}},45000);}},400);
 
@@ -309,6 +319,9 @@ async function act(a,v,el){
   if(a=='mnew'){var to=$$('mto');if(to&&to.value){UI.chat=to.value;draw();}return;}
   if(a=='mback'){UI.chat=null;draw();return;}
   if(a=='msend'){var b=val('mi');if(!b||!UI.chat)return;var tmp={id:-Date.now(),from_id:m,to_id:UI.chat,body:b,created_at:new Date().toISOString(),read:false};C.msgs.push(tmp);draw();var r=await op(KK.sb.from('messages').insert({to_id:UI.chat,body:b}),'Mesaj gönderilemedi.');if(!r)C.msgs=C.msgs.filter(function(x){return x!==tmp;});await pull();draw();return;}
+  if(a=='clubgo'){UI.cl=+v;draw();window.scrollTo(0,0);return;}
+  if(a=='clubback'){UI.cl=null;draw();window.scrollTo(0,0);return;}
+  if(a=='clubinv'){var c9=C.clubs.filter(function(x){return x.id==UI.cl;})[0];if(!c9)return;var r9=await op(KK.sb.from('messages').insert({to_id:v,body:'📚 Seni «'+c9.name+'» kulübüne davet ediyorum. Kulüpler sayfasından katılabilirsin.'}),'Davet gönderilemedi.');if(r9)toast('Davet mesajı gönderildi.');return;}
   if(a=='club'){var j=C.members.some(function(x){return x.club_id==v&&x.user_id==m;});
     if(j){C.members=C.members.filter(function(x){return !(x.club_id==v&&x.user_id==m);});draw();await op(KK.sb.from('club_members').delete().eq('club_id',v).eq('user_id',m));}
     else{C.members.push({club_id:+v,user_id:m});draw();await op(KK.sb.from('club_members').insert({club_id:+v}));}return;}

@@ -564,13 +564,12 @@ offerMigrate();}
 function signedOut(){KK.user=null;KK.name='';KK.cache=[];KK.map={};KK.rows={};KK.pend={};KK.offered=false;S.posts=null;clearInterval(KK.timer);
 if(hashId()=='giris')window.route();else location.hash='giris';}
 async function google(){if(!KK.sb){msg('Bağlantı kurulamadı. Örnek hesapla gezebilirsin.');return;}
+if(KK.goog)return;KK.goog=true;setTimeout(function(){KK.goog=false;},15000);
 msg('Google’a yönlendiriliyor…');
 try{var r=await KK.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,skipBrowserRedirect:true}});
 if(r.error||!r.data||!r.data.url)throw (r.error||new Error('x'));
-var ok=false;try{var f=await fetch(r.data.url,{redirect:'manual'});ok=f.type=='opaqueredirect'||(f.status>=200&&f.status<400);}catch(e){ok=false;}
-if(!ok)throw new Error('g');
 location.assign(r.data.url);}
-catch(e){msg('Google girişi yakında açılacak, e-posta ile girebilirsiniz.');}}
+catch(e){KK.goog=false;msg('Google girişi yakında açılacak, e-posta ile girebilirsiniz.');}}
 async function emailGo(){if(!KK.sb){msg('Bağlantı kurulamadı. Örnek hesapla gezebilirsin.');return;}
 var em=(($('em')||{}).value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg('Geçerli bir e-posta adresi yaz.');return;}
 msg('Gönderiliyor…');
@@ -627,13 +626,13 @@ window.addEventListener('hashchange',function(){if(KK.on()){var h=hashId();if(!h
 function init(){try{if(window.supabase&&window.supabase.createClient)KK.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){KK.sb=null;}
 if(!KK.sb)return;
 if(/[?&](error|error_description)=/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}msg('Google girişi yakında açılacak, e-posta ile girebilirsiniz.');}
-else if(/[?&]code=/.test(location.search))msg('Giriş yapılıyor…');
+else if(/[?&]code=/.test(location.search)){msg('Giriş yapılıyor…');setTimeout(function(){if(KK.user)return;try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}var t=+(localStorage.getItem('kk_retry')||0);if(Date.now()-t>90000){try{localStorage.setItem('kk_retry',String(Date.now()));}catch(e){}msg('Giriş tamamlanamadı, yeniden deneniyor…');google();}else msg('Giriş tamamlanamadı. Google ile devam et tuşuna bir kez bas ve bekle.');},9000);}
 try{KK.sb.auth.onAuthStateChange(function(ev,s){if(s&&s.user){setTimeout(function(){signedIn(s.user);},0);}else if(ev=='SIGNED_OUT'&&KK.user){signedOut();}});}catch(e){}
 try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s&&s.user)signedIn(s.user);}).catch(function(){});}catch(e){}}
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
-<script src="cloud.js?v=11"></script>
+<script src="cloud.js?v=12"></script>
 <script src="paylasim.js?v=9"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script><script>(function(){var a=document.getElementById('side');if(!a)return;function put(){if(!a.querySelector('.imza')){var d=document.createElement('div');d.className='imza';d.innerHTML='<i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b>';a.appendChild(d);}}put();new MutationObserver(put).observe(a,{childList:true});})();</script></body>
 </html>
