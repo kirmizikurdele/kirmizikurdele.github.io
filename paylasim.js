@@ -58,7 +58,7 @@ async function send(){if(ST.busy)return;var k=ST.k;
   if(k=='alinti'){if(b.body.length<3){msg('Alıntıyı yaz.');return;}b.page=val('pz_pg');b.note=val('pz_nt');}
   if(k=='okuma'){b.shelf=ST.st;b.body='';b.note=val('pz_tx');if(ST.st=='okuyorum'){b.page=val('pz_pg');b.total_pages=val('pz_tp');}if(ST.st=='okudum')b.rating=ST.rt;}
   ST.busy=true;var sb=document.getElementById('pz_send');if(sb){sb.disabled=true;sb.textContent='Gönderiliyor…';}
-  try{var r=await KK.sb.functions.invoke('paylasim-ekle',{body:b});var d=r.data;
+  if(ST.club)window.__kkTarget=ST.club;try{var r=await KK.sb.functions.invoke('paylasim-ekle',{body:b});var d=r.data;
     if(r.error&&r.error.context&&r.error.context.json){try{d=await r.error.context.json();}catch(_e){}}
     if(!d||d.error)throw new Error((d&&d.error)||'x');
     if(d.status=='rejected'){close();msg('Paylaşımın yayınlanmadı: '+(d.reason||'topluluk kurallarına uygun değil')+'.');return;}
@@ -73,7 +73,7 @@ function libSync(b){try{var list=(KK.cache||[]).slice(),key=(b.book_title+'|'+b.
   KK.saveBooks(list);}catch(e){}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz]'):null;if(!t)return;var a0=t.getAttribute('data-pz');if(a0=='pushon'||a0=='pushno'||a0=='pushtest')return;e.stopImmediatePropagation();e.preventDefault();
   var a=t.getAttribute('data-pz'),v=t.getAttribute('data-v');
-  if(a=='open')open(v);else if(a=='x')close();
+  if(a=='open'){var cc=+t.getAttribute('data-club')||0;open(v);ST.club=cc;}else if(a=='x')close();
   else if(a=='chg'){ST.bk=null;ST.res=[];ST.msg='';ST.focus=1;bkArea();if(ST.k=='okuma')okArea();}
   else if(a=='pick'){var s=v.charAt(0)=='L'?myLib(val('pz_q'))[+v.slice(1)]:ST.res[+v.slice(1)];if(s){ST.bk={t:s.t,a:s.a||'',pg:s.pg||0};ST.focus=0;bkArea();if(ST.k=='okuma')okArea();}}
   else if(a=='star'){ST.rt=ST.rt==+v?0:+v;var el=document.getElementById('pz_st');if(el)el.innerHTML=stars(ST.rt,1);}
