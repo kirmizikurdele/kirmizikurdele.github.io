@@ -22,13 +22,12 @@ function askTarget(){return new Promise(function(res){
   d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-t]');if(!b)return;d.remove();res(+b.getAttribute('data-t')||null);});
   document.body.appendChild(d);});}
 var wrapT=setInterval(function(){if(!(window.KK&&KK.sb&&KK.sb.functions&&KK.sb.functions.invoke))return;clearInterval(wrapT);
-  var o=KK.sb.functions.invoke.bind(KK.sb.functions);
-  KK.sb.functions.invoke=async function(name,opt){
-    if(name=='gonderi-ekle'||name=='paylasim-ekle'){var t=await askTarget();try{await KK.sb.rpc('set_post_club',{c:t});}catch(e){}}
-    return o(name,opt);};},400);
-var BT=[[1000,'👑','Kütüphane'],[500,'🏆','Usta okur'],[100,'🏅','Kitap kurdu'],[50,'📚','Kitapsever'],[10,'📗','Okur'],[1,'🔖','İlk kitap']];
-function topB(id){var n=C.books.filter(function(b){return b.user_id==id&&b.shelf=='okudum';}).length;for(var i=0;i<BT.length;i++)if(n>=BT[i][0])return {i:BT[i][1],t:BT[i][2]};return null;}
-window.__kkTopB=function(n){for(var i=0;i<BT.length;i++)if(n>=BT[i][0])return {i:BT[i][1],t:BT[i][2]};return null;};
+  var real=KK.sb.functions,o=real.invoke.bind(real),w=Object.create(real);
+  w.invoke=async function(name,opt){
+    if(name=='gonderi-ekle'||name=='paylasim-ekle'){var t=await askTarget();var re=null;try{re=await KK.sb.rpc('set_post_club',{c:t});}catch(e){re={error:e};}
+      if(t&&re&&re.error){toast('Kulüpte paylaşılamadı. Biraz sonra tekrar dene.');return {data:null,error:{message:'kulup'}};}}
+    return o(name,opt);};
+  Object.defineProperty(KK.sb,'functions',{configurable:true,get:function(){return w;}});},400);
 function NL(id,t){var tb=topB(id);return '<button class="link" data-c="rpgo" data-v="'+id+'" style="font:inherit;font-weight:700;padding:0;text-decoration:none;color:inherit;text-align:left">'+E(t||nm(id))+'</button>'+(tb?'<span title="'+tb.t+'" style="font-size:13px"> '+tb.i+'</span>':'');}
 var BR=[];function breg(t,a){var k=t+'|'+(a||''),i=-1;BR.forEach(function(x,j){if(x.k==k)i=j;});if(i<0){BR.push({k:k,t:t,a:a||''});i=BR.length-1;}return i;}
 window.__kkBk=breg;
@@ -98,7 +97,7 @@ window.postHTML=function(p,i){
   var liked=C.likes.some(function(l){return l.post_id==pid&&l.user_id==me();});
   var saved=C.saves.some(function(x){return x.post_id==pid;});
   var cm=C.comments.filter(function(c){return c.post_id==pid;});
-  var h='<article class="card post"><div class="ph">'+av(p.n,i,p.uid)+'<div><b>'+NL(p.uid,p.n)+'</b><span class="small">'+E(p.t)+(p.cl?' · 👥 '+E((C.clubs.filter(function(c){return c.id==p.cl;})[0]||{}).name||'Kulüp'):'')+'</span></div></div>'+(window.__pzCard&&p.k&&p.k!='ileti'?window.__pzCard(p):'<div>'+E(p.x)+'</div>')+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
+  var h='<article class="card post"><div class="ph">'+av(p.n,i,p.uid)+'<div><b>'+NL(p.uid,p.n)+'</b><span class="small">'+E(p.t)+'</span></div></div>'+(p.cl?'<div style="margin:2px 0 6px"><span class="chip on" style="cursor:default">👥 '+E((C.clubs.filter(function(c){return c.id==p.cl;})[0]||{}).name||'Kulüp')+' kulübü</span></div>':'')+(window.__pzCard&&p.k&&p.k!='ileti'?window.__pzCard(p):'<div>'+E(p.x)+'</div>')+(p.im&&/^data:image\/jpeg;base64,/.test(p.im)?'<img src="'+p.im+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px;margin-top:8px">':'')
    +'<div class="acts"><button data-c="like" data-v="'+pid+'" class="'+(liked?'on':'')+'">♥ '+n+'</button><button data-c="cm" data-v="'+pid+'" class="'+(UI.ct==pid?'on':'')+'">Yorum'+(cm.length?' '+cm.length:'')+'</button><button data-c="save" data-v="'+pid+'" class="'+(saved?'on':'')+'">Kaydet</button><button class="sp" data-x="rep" data-v="'+i+'">Şikâyet et</button></div>';
   if(UI.ct==pid){
     h+='<div style="margin-top:10px;border-top:1px solid var(--line,#e6dfc8);padding-top:10px">';
