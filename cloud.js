@@ -337,7 +337,7 @@ async function act(a,v,el){
   if(a=='open'){UI.chat=v;draw();return;}
   if(a=='mnew'){var to=$$('mto');if(to&&to.value&&mutual(to.value)){UI.chat=to.value;draw();}return;}
   if(a=='mback'){UI.chat=null;draw();return;}
-  if(a=='msend'){var b=val('mi');if(!b||!UI.chat)return;var tmp={id:-Date.now(),from_id:m,to_id:UI.chat,body:b,created_at:new Date().toISOString(),read:false};C.msgs.push(tmp);draw();var r=await op(KK.sb.from('messages').insert({to_id:UI.chat,body:b}),'Mesaj gönderilemedi.');if(!r)C.msgs=C.msgs.filter(function(x){return x!==tmp;});await pull();draw();return;}
+  if(a=='msend'){var b=val('mi');if(!b||!UI.chat)return;if($$('mi'))$$('mi').value='';var tmp={id:-Date.now(),from_id:m,to_id:UI.chat,body:b,created_at:new Date().toISOString(),read:false};C.msgs.push(tmp);draw();if($$('mi'))$$('mi').value='';var r=await op(KK.sb.from('messages').insert({to_id:UI.chat,body:b}),'Mesaj gönderilemedi.');if(!r)C.msgs=C.msgs.filter(function(x){return x!==tmp;});await pull();draw();return;}
   if(a=='clpub'){var tx=val('clpost');if(!tx||UI.busy)return;UI.busy=true;window.__kkTarget=+v;try{var rr=await KK.sb.functions.invoke('gonderi-ekle',{body:{body:tx}});var dd=rr.data;if(rr.error&&rr.error.context&&rr.error.context.json){try{dd=await rr.error.context.json();}catch(_e){}}
       if(dd&&dd.status=='ok'||(dd&&dd.id&&dd.status!='rejected')){toast('Kulüpte paylaşıldı.');}else toast((dd&&dd.message)||'Paylaşılamadı. Biraz sonra tekrar dene.');}catch(e){toast('Paylaşılamadı.');}window.__kkTarget=undefined;UI.busy=false;try{await KK.refresh(true);}catch(e){}draw();return;}
   if(a=='clubgo'){UI.cl=+v;draw();window.scrollTo(0,0);return;}
