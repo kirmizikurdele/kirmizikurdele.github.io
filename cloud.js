@@ -26,7 +26,10 @@ var wrapT=setInterval(function(){if(!(window.KK&&KK.sb&&KK.sb.functions&&KK.sb.f
   KK.sb.functions.invoke=async function(name,opt){
     if(name=='gonderi-ekle'||name=='paylasim-ekle'){var t=await askTarget();try{await KK.sb.rpc('set_post_club',{c:t});}catch(e){}}
     return o(name,opt);};},400);
-function NL(id,t){return '<button class="link" data-c="rpgo" data-v="'+id+'" style="font:inherit;font-weight:700;padding:0;text-decoration:none;color:inherit;text-align:left">'+E(t||nm(id))+'</button>';}
+var BT=[[1000,'👑','Kütüphane'],[500,'🏆','Usta okur'],[100,'🏅','Kitap kurdu'],[50,'📚','Kitapsever'],[10,'📗','Okur'],[1,'🔖','İlk kitap']];
+function topB(id){var n=C.books.filter(function(b){return b.user_id==id&&b.shelf=='okudum';}).length;for(var i=0;i<BT.length;i++)if(n>=BT[i][0])return {i:BT[i][1],t:BT[i][2]};return null;}
+window.__kkTopB=function(n){for(var i=0;i<BT.length;i++)if(n>=BT[i][0])return {i:BT[i][1],t:BT[i][2]};return null;};
+function NL(id,t){var tb=topB(id);return '<button class="link" data-c="rpgo" data-v="'+id+'" style="font:inherit;font-weight:700;padding:0;text-decoration:none;color:inherit;text-align:left">'+E(t||nm(id))+'</button>'+(tb?'<span title="'+tb.t+'" style="font-size:13px"> '+tb.i+'</span>':'');}
 var BR=[];function breg(t,a){var k=t+'|'+(a||''),i=-1;BR.forEach(function(x,j){if(x.k==k)i=j;});if(i<0){BR.push({k:k,t:t,a:a||''});i=BR.length-1;}return i;}
 window.__kkBk=breg;
 function BA(t,a){return ' data-c="bkgo" data-v="'+breg(t,a)+'" style="cursor:pointer"';}
@@ -134,7 +137,7 @@ function bcov(b){var u0=b.cover||C.cov[b.id]||'';b={id:b.id,title:b.title,author
 function readerProfile(id){
   var p=C.profiles.filter(function(x){return x.id==id;})[0];if(!p){UI.rp=null;return readers();}
   var bks=C.books.filter(function(b){return b.user_id==id;}),fo=C.follows.filter(function(f){return f.followee==id;}).length,f=C.follows.some(function(x){return x.followee==id&&x.follower==me();});
-  var h=top2(E(p.display_name))+'<button class="link" data-c="rpback" style="margin-bottom:10px">← Okurlara dön</button><div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+av(p.display_name,0,p.id)+'<div style="flex:1"><b>'+E(p.display_name)+'</b><div class="small">'+bks.length+' kitap · '+fo+' takipçi'+(p.goal?' · hedef '+E(p.goal)+' kitap':'')+'</div></div>'+(id==me()?'':(mutual(id)?'<button class="btn ghost" data-c="dm" data-v="'+id+'">Mesaj</button>':NOMSG)+'<button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+id+'">'+(f?'Takipte':'Takip et')+'</button>')+'</div>';
+  var h=top2(E(p.display_name))+'<button class="link" data-c="rpback" style="margin-bottom:10px">← Okurlara dön</button><div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+av(p.display_name,0,p.id)+'<div style="flex:1"><b>'+E(p.display_name)+'</b>'+(function(){var tb=topB(id);return tb?' <span class="small">'+tb.i+' '+tb.t+'</span>':'';})()+'<div class="small">'+bks.length+' kitap · '+fo+' takipçi'+(p.goal?' · hedef '+E(p.goal)+' kitap':'')+'</div></div>'+(id==me()?'':(mutual(id)?'<button class="btn ghost" data-c="dm" data-v="'+id+'">Mesaj</button>':NOMSG)+'<button class="btn'+(f?' ghost':'')+'" data-c="fol" data-v="'+id+'">'+(f?'Takipte':'Takip et')+'</button>')+'</div>';
   [['okuyorum','Şu an okuyor'],['okudum','Okudu'],['okuyacagim','Okuyacağı']].forEach(function(g){var l=bks.filter(function(b){return b.shelf==g[0];});if(l.length)h+='<h3 style="font-size:16px;margin:14px 0 8px">'+g[1]+' ('+l.length+')</h3><div class="grid">'+l.map(bcov).join('')+'</div>';});
   if(!bks.length)h+=empty('Henüz kitap eklememiş.');
   setTimeout(function(){fillCovers(bks);},0);
