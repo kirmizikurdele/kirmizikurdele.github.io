@@ -101,4 +101,26 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!='kcov
     var d=c.toDataURL('image/jpeg',0.8);if(d.length>60000)d=c.toDataURL('image/jpeg',0.55);
     b.cover=d;KK.saveBooks(KK.cache.slice());if(window.toast)toast('Kapak güncellendi.');if(window.route)window.route();};
     im.src=rd.result;};rd.readAsDataURL(t.files[0]);t.value='';},true);
+
+/* ---- Telefon bildirimi (web push) ---- */
+var VAPID='BOA5oWCn9ktBe4uY7457Op1G6io4qgIDdusqCBjM_IOaiiSu-dttuUcUbx36NzdUa5BegBvFKR3L7b9vXhCFCRA';
+function u8(b){var p='='.repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function pkey(){return 'kk_push_'+(KK.user?KK.user.id:'');}
+async function pushSave(sub){var j=sub.toJSON();var r=await KK.sb.from('push_subs').upsert({user_id:KK.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(r.error)throw r.error;try{localStorage.setItem(pkey(),'1');}catch(e){}}
+async function pushOn(){try{if(!pushOK()){msg('Bu cihazda bildirim desteklenmiyor. Uygulamayı ana ekrana ekleyip oradan aç.');return;}
+  var perm=await Notification.requestPermission();if(perm!=='granted'){msg('Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.');return;}
+  var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+  await pushSave(sub);msg('Bildirimler açıldı.');if(window.route)window.route();}catch(e){msg('Bildirim açılamadı. Biraz sonra tekrar dene.');}}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz="pushon"],[data-pz="pushno"]'):null;if(!t)return;e.stopImmediatePropagation();e.preventDefault();
+  if(t.getAttribute('data-pz')=='pushon')pushOn();else{try{localStorage.setItem('kk_pushno','1');}catch(x){}if(window.route)window.route();}},true);
+var _a2=window.akis;
+window.akis=function(){var h=_a2();
+  if(KK.on&&KK.on()&&KK.user){var done=false,no=false;try{done=!!localStorage.getItem(pkey())&&window.Notification&&Notification.permission=='granted';no=!!localStorage.getItem('kk_pushno');}catch(e){}
+    if(!done&&!no){var card=pushOK()?'<div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>🔔 Bildirimleri aç</b><div class="small">Mesaj, takip, yorum ve beğeni gelince telefonuna haber verelim.</div></div><button class="btn" data-pz="pushon">Aç</button><button class="link" data-pz="pushno">Şimdi değil</button></div>':'<div class="card small" style="margin-bottom:14px">🔔 Bildirim almak için uygulamayı ana ekrana ekleyip oradan aç.<button class="link" data-pz="pushno" style="margin-left:8px">Tamam</button></div>';
+      h=h.replace(/(<div class="top">[\s\S]*?<\/div><\/div>)/,function(m){return m+card;});}}
+  return h;};
+/* izin verilmişse aboneliği sessizce tazele */
+(function(){var n=0,t=setInterval(function(){if(++n>30){clearInterval(t);return;}if(!KK.on||!KK.on()||!KK.user||!pushOK())return;clearInterval(t);
+  if(Notification.permission!='granted')return;navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(s){if(s)return pushSave(s);}).catch(function(){});},2500);})();
 })();
