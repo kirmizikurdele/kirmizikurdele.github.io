@@ -40,7 +40,7 @@ function hcol(t){var h=0;t=String(t||'');for(var i=0;i<t.length;i++)h=(h*31+t.ch
 function cv(t){return '<div class="cv" style="background:'+hcol(t)+'">'+E(t)+'</div>';}
 function top2(t){return '<div class="top"><img src="logo.png" alt=""><div><h1>'+t+'</h1><p class="small kurum"></p></div></div>';}
 function ago(iso){var d=(Date.now()-Date.parse(iso))/1000;if(isNaN(d))return '';if(d<60)return 'şimdi';if(d<3600)return Math.floor(d/60)+' dk önce';if(d<86400)return Math.floor(d/3600)+' sa önce';return Math.floor(d/86400)+' gün önce';}
-function av(n,i,uid){var a=uid&&C.av&&C.av[uid];if(a&&/^data:image\/jpeg;base64,/.test(a))return '<span class="avw"><div class="av" style="padding:0;overflow:hidden"><img src="'+a+'" alt="" style="width:100%;height:100%;object-fit:cover"></div></span>';return '<span class="avw"><div class="av'+(i%2?' r':'')+'">'+E(String(n||'?').charAt(0))+'</div></span>';}
+function av(n,i,uid){var a=uid&&C.av&&C.av[uid];if(a&&/^data:image\/jpeg;base64,/.test(a))return '<div class="av" style="padding:0;overflow:hidden"><img src="'+a+'" alt="" style="width:100%;height:100%;object-fit:cover"></div>';return '<div class="av'+(i%2?' r':'')+'">'+E(String(n||'?').charAt(0))+'</div>';}
 function isAdmin(){return true;}
 function isAdminOld(){var p=C.profiles.slice().sort(function(a,b){return a.created_at<b.created_at?-1:1;})[0];return !!(p&&p.id==me());}
 function myBooks(){return C.books.filter(function(b){return b.user_id==me();});}
