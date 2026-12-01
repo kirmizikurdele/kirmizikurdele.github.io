@@ -71,7 +71,7 @@ function libSync(b){try{var list=(KK.cache||[]).slice(),key=(b.book_title+'|'+b.
   var st=b.shelf,r=st=='okudum'?(+b.rating||0):0;
   if(f){f.st=st;if(r)f.r=r;}else list.unshift({id:Date.now(),t:b.book_title,a:b.book_author||'',g:'',st:st,r:r,c:'',cover:'',d:new Date().toISOString().slice(0,10)});
   KK.saveBooks(list);}catch(e){}}
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz]'):null;if(!t)return;e.stopImmediatePropagation();e.preventDefault();
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz]'):null;if(!t)return;var a0=t.getAttribute('data-pz');if(a0=='pushon'||a0=='pushno')return;e.stopImmediatePropagation();e.preventDefault();
   var a=t.getAttribute('data-pz'),v=t.getAttribute('data-v');
   if(a=='open')open(v);else if(a=='x')close();
   else if(a=='chg'){ST.bk=null;ST.res=[];ST.msg='';ST.focus=1;bkArea();if(ST.k=='okuma')okArea();}
