@@ -145,8 +145,10 @@ function saved(){
   h+=C.savedPosts.length?C.savedPosts.map(function(p){return '<div class="card" style="margin-bottom:8px"><b>'+E(nm(p.user_id))+'</b><div>'+E(p.body)+'</div><button class="link" data-c="save" data-v="'+p.id+'">Kaydı kaldır</button></div>';}).join(''):empty('Kaydedilen gönderi yok.');
   return h;
 }
+function noteText(t){t=String(t||'');var best=null;C.profiles.forEach(function(p){var d=p.display_name||'';if(d&&t.indexOf(d)===0&&(!best||d.length>best.display_name.length))best=p;});
+  if(!best)return E(t);return '<button class="link" data-c="rpgo" data-v="'+best.id+'" style="font:inherit;font-weight:700;padding:0">'+E(best.display_name)+'</button>'+E(t.slice(best.display_name.length));}
 function notes(){
-  var h=top2('Bildirimler')+(C.notes.length?C.notes.map(function(n){return '<div class="card" style="margin-bottom:8px">'+E(n.text)+' <span class="small">'+ago(n.created_at)+(n.read?'':' · yeni')+'</span></div>';}).join(''):empty('Henüz bildirimin yok.'));
+  var h=top2('Bildirimler')+(C.notes.length?C.notes.map(function(n){return '<div class="card" style="margin-bottom:8px">'+noteText(n.text)+' <span class="small">'+ago(n.created_at)+(n.read?'':' · yeni')+'</span></div>';}).join(''):empty('Henüz bildirimin yok.'));
   if(C.notes.some(function(n){return !n.read;})&&!UI.marking){UI.marking=1;KK.sb.from('notifications').update({read:true}).eq('read',false).then(function(){UI.marking=0;C.notes.forEach(function(n){n.read=true;});},function(){UI.marking=0;});}
   return h;
 }
@@ -262,6 +264,7 @@ function val(i){var e=$$(i);return e?e.value.trim():'';}
 function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=800,w=im.width,h=im.height,s=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.7));};im.onerror=function(){toast('Görsel okunamadı.');};im.src=r.result;};r.readAsDataURL(file);}
 async function act(a,v,el){
   var m=me();
+  if(a=='rpgo'){UI.rp=v;if(hash()=='okurlar'){draw();}else{location.hash='okurlar';setTimeout(function(){UI.rp=v;draw();window.scrollTo(0,0);},60);}return;}
   if(a=='rp'){UI.rp=v;draw();window.scrollTo(0,0);return;}
   if(a=='rpback'){UI.rp=null;draw();window.scrollTo(0,0);return;}
   if(a=='like'){var l=C.likes.some(function(x){return x.post_id==v&&x.user_id==m;});
