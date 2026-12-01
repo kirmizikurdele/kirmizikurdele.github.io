@@ -557,8 +557,8 @@ if(!nm){nm=await askName(user);var w=await KK.sb.from('profiles').insert({id:use
 if(w.error){if(w.error.code=='23505'){w=await KK.sb.from('profiles').update({display_name:nm}).eq('id',user.id);}if(w.error)throw w.error;}closeModal();}
 KK.user=user;KK.name=nm;S.posts={own:[],fol:[]};KK.cache=[];KK.map={};KK.rows={};
 await Promise.all([loadBooks(),loadPosts()]);}
-catch(e){KK.user=null;KK.signing=null;closeModal();msg('');toast('Hesabına bağlanılamadı. Örnek hesapla gezebilirsin.');return;}
-KK.signing=null;poll();
+catch(e){var ov1=document.getElementById('kkov');if(ov1)ov1.remove();KK.user=null;KK.signing=null;closeModal();msg('');toast('Hesabına bağlanılamadı. Örnek hesapla gezebilirsin.');return;}
+var ov0=document.getElementById('kkov');if(ov0)ov0.remove();KK.signing=null;poll();
 var h=hashId();if(!h||h=='giris'){location.hash='akis';}else window.route();
 offerMigrate();}
 function signedOut(){KK.user=null;KK.name='';KK.cache=[];KK.map={};KK.rows={};KK.pend={};KK.offered=false;S.posts=null;clearInterval(KK.timer);
@@ -626,13 +626,13 @@ window.addEventListener('hashchange',function(){if(KK.on()){var h=hashId();if(!h
 function init(){try{if(window.supabase&&window.supabase.createClient)KK.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){KK.sb=null;}
 if(!KK.sb)return;
 if(/[?&](error|error_description)=/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}msg('Google girişi yakında açılacak, e-posta ile girebilirsiniz.');}
-else if(/[?&]code=/.test(location.search)){msg('Giriş yapılıyor…');setTimeout(function(){if(KK.user)return;try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}var t=+(localStorage.getItem('kk_retry')||0);if(Date.now()-t>90000){try{localStorage.setItem('kk_retry',String(Date.now()));}catch(e){}msg('Giriş tamamlanamadı, yeniden deneniyor…');google();}else msg('Giriş tamamlanamadı. Google ile devam et tuşuna bir kez bas ve bekle.');},9000);}
+else if(/[?&]code=/.test(location.search)){msg('Giriş yapılıyor…');var ov=document.createElement('div');ov.id='kkov';ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#fcfbf4;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font:600 18px Georgia,serif;color:#243a8c';ov.innerHTML='<img src="logo.png" alt="" style="width:64px"><div>Giriş yapılıyor…</div><div style="font:14px sans-serif;color:#666">Lütfen bekle, birkaç saniye sürebilir.</div>';document.body.appendChild(ov);setTimeout(function(){if(ov.parentNode)ov.remove();},30000);setTimeout(function(){if(KK.user)return;if(ov.parentNode)ov.remove();try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}var t=+(localStorage.getItem('kk_retry')||0);if(Date.now()-t>90000){try{localStorage.setItem('kk_retry',String(Date.now()));}catch(e){}msg('Giriş tamamlanamadı, yeniden deneniyor…');google();}else msg('Giriş tamamlanamadı. Google ile devam et tuşuna bir kez bas ve bekle.');},25000);}
 try{KK.sb.auth.onAuthStateChange(function(ev,s){if(s&&s.user){setTimeout(function(){signedIn(s.user);},0);}else if(ev=='SIGNED_OUT'&&KK.user){signedOut();}});}catch(e){}
 try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s&&s.user)signedIn(s.user);}).catch(function(){});}catch(e){}}
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
-<script src="cloud.js?v=12"></script>
+<script src="cloud.js?v=13"></script>
 <script src="paylasim.js?v=9"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script><script>(function(){var a=document.getElementById('side');if(!a)return;function put(){if(!a.querySelector('.imza')){var d=document.createElement('div');d.className='imza';d.innerHTML='<i>HAZIRLAYAN</i><b>BETÜL DÖNMEZ</b>';a.appendChild(d);}}put();new MutationObserver(put).observe(a,{childList:true});})();</script></body>
 </html>
