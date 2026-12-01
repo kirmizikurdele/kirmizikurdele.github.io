@@ -111,7 +111,7 @@ async function pushSave(sub){var j=sub.toJSON();var r=await KK.sb.from('push_sub
 async function pushOn(){try{if(!pushOK()){msg('Bu cihazda bildirim desteklenmiyor. Uygulamayı ana ekrana ekleyip oradan aç.');return;}
   var perm=await Notification.requestPermission();if(perm!=='granted'){msg('Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.');return;}
   var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
-  await pushSave(sub);msg('Bildirimler açıldı.');if(window.route)window.route();}catch(e){msg('Bildirim açılamadı. Biraz sonra tekrar dene.');}}
+  await pushSave(sub);msg('Bildirimler açıldı.');if(window.route)window.route();}catch(e){msg('Bildirim açılamadı ('+String((e&&(e.message||e.code))||e).slice(0,60)+'). Biraz sonra tekrar dene.');}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-pz="pushon"],[data-pz="pushno"]'):null;if(!t)return;e.stopImmediatePropagation();e.preventDefault();
   if(t.getAttribute('data-pz')=='pushon')pushOn();else{try{localStorage.setItem('kk_pushno','1');}catch(x){}if(window.route)window.route();}},true);
 var _a2=window.akis;
