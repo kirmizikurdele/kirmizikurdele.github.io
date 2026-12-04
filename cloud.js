@@ -455,4 +455,31 @@ h=h.replace(/<div class="top">.*?<\/div><\/div>/,'');
 h=h.replace('<div class="tabs">','<h2 class="akh">Akış</h2><div class="tabs">');
 return pre+h;};})();
 document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.rcase .wall');if(w)w.parentNode.classList.toggle('open');});
+
+/* ---------- aşağı çekince yenile ---------- */
+(function(){
+  var y0=0,dy=0,act=false,busy=false,el=null;
+  function ind(){if(el)return el;el=document.createElement('div');el.style.cssText='position:fixed;top:-50px;left:50%;margin-left:-19px;z-index:9999;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,rgba(255,236,170,.96),rgba(224,184,90,.92));box-shadow:0 6px 18px rgba(120,90,20,.3);display:flex;align-items:center;justify-content:center;color:#5A3E08;font-size:19px;font-weight:700;pointer-events:none;transition:top .2s';el.textContent='\u2193';document.body.appendChild(el);return el;}
+  function hide(){var e=ind();e.style.transition='top .2s';e.style.top='-50px';e.style.animation='';}
+  document.addEventListener('touchstart',function(e){
+    act=false;if(busy||!on()||e.touches.length!=1)return;
+    var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable],#sheet,.kcase,.shelf,.mod,.modal'))return;
+    if((window.scrollY||document.documentElement.scrollTop||0)>2)return;
+    y0=e.touches[0].clientY;dy=0;act=true;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!act)return;dy=e.touches[0].clientY-y0;
+    if(dy<=0){hide();return;}
+    var x=ind();x.style.transition='none';x.style.top=(Math.min(dy*0.5,80)-50)+'px';x.style.transform='rotate('+Math.min(dy*2,200)+'deg)';
+  },{passive:true});
+  document.addEventListener('touchend',async function(){
+    if(!act)return;act=false;
+    if(dy<110){hide();return;}
+    busy=true;var x=ind();x.style.transition='top .2s';x.style.top='24px';x.textContent='\u21BB';
+    x.style.animation='kkspin .8s linear infinite';
+    try{await sync();setTimeout(kkFill,300);}catch(e){}
+    hide();x.textContent='\u2193';x.style.transform='';busy=false;
+  },{passive:true});
+  var st=document.createElement('style');st.textContent='@keyframes kkspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);
+})();
 })();
