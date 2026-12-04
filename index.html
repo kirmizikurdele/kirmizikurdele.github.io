@@ -201,7 +201,7 @@ input[type=text],input[type=search],textarea,select{background:linear-gradient(1
 .pfmd{display:flex;align-items:center;gap:4px;cursor:pointer}.pfmd img{width:34px;height:34px}.pfmd em{font:700 12px var(--sans);font-style:normal;color:#9A7B2F;padding:6px 8px;border-radius:999px;background:rgba(255,253,246,.7)}
 .pfm{display:none!important}
 .avcam{font-size:0!important;position:absolute!important;right:-2px;bottom:-2px;width:30px;height:30px;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}.avcam::before{content:"📷";font-size:14px}
-</style><style id="kk15">.pfh{margin:6px 2px 0!important;color:#7A7FA6}.acts [data-x="gorsel"]{margin-left:auto}</style></head>
+</style><style id="kk15">.pfh{margin:6px 2px 0!important;color:#7A7FA6}.acts [data-x="gorsel"]{margin-left:auto}</style><style id="kk16">.kcase .bks{overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}.kcase .bks::-webkit-scrollbar{display:none}.kcase .bks>:first-child{margin-left:auto}.kcase .bks>:last-child{margin-right:auto}.kcase .cvr{touch-action:pan-x pan-y}</style></head>
 <body><div id="spl"><img src="logo.png" alt=""><b>KIRMIZI KURDELE</b><i>Okuyoruz, çünkü öğretiyoruz.</i></div>
 
 <section id="login">
@@ -404,7 +404,7 @@ function kcv(b){var c=col(b.t);return '<button class="cvr" data-go="kitap-'+b.id
 function gridHTML(){var q=VS.q.toLowerCase(),all=books().filter(function(b){return !q||(b.t+' '+b.a).toLowerCase().indexOf(q)>=0;});
 if(!all.length)return '<div class="card pfe"><h3>'+(VS.q?'Bulunamadı':'Bu raf boş')+'</h3><p class="small">'+(VS.q?'Başka bir ad dene.':'Kitaplığından kitap ekleyerek rafını doldur.')+'</p>'+(VS.q?'':'<button class="btn" data-x="kadd">Kitap ekle</button>')+'</div>';
 return '<div class="gf kcase"><div>'+KSH.map(function(sh){var l=all.filter(function(b){return (b.st||'okudum')==sh[0];});
-return '<div class="shelf" data-st="'+sh[0]+'"><div class="wall"><div class="bks">'+(l.slice(0,5).map(kcv).join('')||'<span class="kem">Bu rafta henüz kitap yok</span>')+'</div><div class="plank"><b>'+sh[1]+'</b><small>'+l.length+'</small></div></div><div class="sl">'+l.map(function(b){return '<div class="sli"><span data-go="kitap-'+b.id+'">'+esc(b.t)+'</span><em data-x="kmv" data-v="'+b.id+'">Rafa taşı ›</em></div>';}).join('')+'</div></div>';}).join('')+'</div></div><div class="khint">Kitabı basılı tutup başka rafa sürükleyebilirsin.</div>';}
+return '<div class="shelf" data-st="'+sh[0]+'"><div class="wall"><div class="bks">'+(l.map(kcv).join('')||'<span class="kem">Bu rafta henüz kitap yok</span>')+'</div><div class="plank"><b>'+sh[1]+'</b><small>'+l.length+'</small></div></div><div class="sl">'+l.map(function(b){return '<div class="sli"><span data-go="kitap-'+b.id+'">'+esc(b.t)+'</span><em data-x="kmv" data-v="'+b.id+'">Rafa taşı ›</em></div>';}).join('')+'</div></div>';}).join('')+'</div></div><div class="khint">Kitabı basılı tutup başka rafa sürükleyebilirsin.</div>';}
 function kitaplar(){var h=top('Kitaplar')+(window.KK?KK.banner():'')+'<div style="display:flex;gap:8px;margin-bottom:12px"><input type="text" id="kq" placeholder="Kitaplığında ara…" value="'+at(VS.q)+'"><button class="btn" data-x="kadd" style="white-space:nowrap">Kitap ekle</button></div><div id="kgrid">'+gridHTML()+'</div>';
 return h;}
 function kdraw(){var g=$('kgrid');if(g)g.innerHTML=gridHTML();kbind();}
