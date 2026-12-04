@@ -393,3 +393,16 @@ document.addEventListener('keydown',function(e){if(!on()||e.key!='Enter')return;
   if(i&&i.indexOf('ci_')==0){e.preventDefault();act('csend',i.slice(3),null);}else if(i=='mi'){e.preventDefault();act('msend',null,null);}},true);
 document.addEventListener('change',function(e){if(!on())return;var t=e.target;if(t&&t.id=='avin'&&t.files[0]){var f=t.files[0];var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){cropAvatar(im,uploadAvatar);t.value='';};im.onerror=function(){toast('Fotoğraf okunamadı.');};im.src=rd.result;};rd.readAsDataURL(f);return;}if(t&&t.id=='rf2'&&t.files[0]){shrink(t.files[0],function(d){UI.img=d;var p=$$('rp2');if(p)p.innerHTML='<img src="'+d+'" alt="" style="max-width:100%;border-radius:4px;margin-bottom:8px">';});}},true);
 })();
+
+/* ---------- Akış: banner + ikon satırı + şu an okuyorlar ---------- */
+(function(){var _ak=window.akis;if(!_ak)return;
+var IC={ara:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',mesajlar:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/>',bildirimler:'<path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 004 0"/>'};
+function ib(go,l){return '<button class="aib" data-go="'+go+'" aria-label="'+l+'"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[go]+'</svg></button>';}
+window.akis=function(){var h=_ak.apply(this,arguments);if(!on())return h;
+var pre='<div class="akb"><img src="kapak.jpg" alt="Kırmızı Kurdele"></div><div class="air">'+ib('ara','Ara')+'<span style="flex:1"></span>'+ib('mesajlar','Mesajlar')+ib('bildirimler','Bildirimler')+'</div>';
+var seen={},rd=[];C.books.forEach(function(b){if(b.shelf=='okuyorum'&&b.user_id!=me()&&!seen[b.user_id]){seen[b.user_id]=1;rd.push(b);}});
+if(rd.length){var ps={};C.profiles.forEach(function(p){ps[p.id]=p;});
+pre+='<div class="aks">Şu an okuyorlar</div><div class="akn">'+rd.slice(0,10).map(function(b,i){var p=ps[b.user_id]||{};return '<button class="akr" data-c="rp" data-v="'+b.user_id+'">'+av(p.display_name,i,b.user_id)+'<b>'+E(String(p.display_name||'').split(' ')[0])+'</b><span>'+E(b.title||b.t||'')+'</span></button>';}).join('')+'</div>';}
+h=h.replace(/<div class="top">.*?<\/div><\/div>/,'');
+h=h.replace('<div class="tabs">','<h2 class="akh">Akış</h2><div class="tabs">');
+return pre+h;};})();
