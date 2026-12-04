@@ -419,7 +419,7 @@ window.akis=function(){var h=_ak.apply(this,arguments);if(!on())return h;
 var pre='<div class="akb"><img src="kapak.jpg" alt="Kırmızı Kurdele"></div><div class="air">'+ib('ara','Ara')+'<span style="flex:1"></span>'+ib('mesajlar','Mesajlar').replace('</button>',(function(){var n=C.msgs.filter(function(x){return x.to_id==me()&&!x.read;}).length;return n?'<span class="badge-n">'+n+'</span>':'';})()+'</button>')+ib('bildirimler','Bildirimler')+'</div>';
 var seen={},rd=[];C.books.forEach(function(b){if(b.shelf=='okuyorum'&&b.user_id!=me()&&!seen[b.user_id]){seen[b.user_id]=1;rd.push(b);}});
 if(rd.length){var ps={};C.profiles.forEach(function(p){ps[p.id]=p;});
-pre+='<div class="aks">Şu an okuyorlar</div><div class="akn">'+rd.slice(0,10).map(function(b,i){var p=ps[b.user_id]||{};return '<button class="akr" data-c="rp" data-v="'+b.user_id+'">'+av(p.display_name,i,b.user_id)+'<b>'+E(String(p.display_name||'').split(' ')[0])+'</b><span>'+E(b.title||b.t||'')+'</span></button>';}).join('')+'</div>';}
+pre+='<div class="aks">Şu an okuyorlar</div><div class="akn">'+rd.slice(0,10).map(function(b,i){var p=ps[b.user_id]||{};var u=b.cover||C.cov[b.id]||'';var ok=u&&/^(https:|data:image\/jpeg;base64,)/.test(u);return '<button class="akr" data-c="rp" data-v="'+b.user_id+'"><div class="akc" style="background:'+hcol(b.title||'')+'">'+(ok?'<img src="'+A(u)+'" alt="">':'<span style="position:relative">'+E(b.title||'')+'</span>')+'</div><b>'+E(String(p.display_name||'').split(' ')[0])+'</b></button>';}).join('')+'</div>';}
 h=h.replace(/<div class="top">.*?<\/div><\/div>/,'');
 h=h.replace('<div class="tabs">','<h2 class="akh">Akış</h2><div class="tabs">');
 return pre+h;};})();

@@ -159,6 +159,11 @@ html.dark{filter:invert(1) hue-rotate(180deg);background:#DEDFFB}html.dark img,h
 #sheet{background:rgba(250,244,228,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.9);border-radius:26px 26px 0 0}
 #sheet .nav{width:100%;display:flex;align-items:center;gap:14px;padding:13px 14px;margin:0 0 6px;border-radius:16px;background:rgba(255,253,246,.7);border:1px solid rgba(255,255,255,.9);color:#1F2F6B;font:600 16px var(--sans)}
 #sheet .nav svg{color:#9A7B2F}
+</style><style id="kk9">
+#q{min-height:46px!important;height:46px;resize:none;transition:height .2s}#q:focus{height:112px}
+.akr{width:96px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center}
+.akc{width:92px;height:128px;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 8px 18px rgba(40,25,5,.3);display:flex;align-items:flex-end;padding:8px;color:#F6E3A1;font:700 13px var(--serif);text-align:left;line-height:1.15}
+.akc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.akr>b{display:block;margin-top:7px;font:600 13px var(--serif);color:#1F2F6B}
 </style></head>
 <body><div id="spl"><img src="logo.png" alt=""><b>KIRMIZI KURDELE</b><i>Okuyoruz, çünkü öğretiyoruz.</i></div>
 
@@ -249,7 +254,7 @@ h+='<div class="sep">Daha fazla</div>';
 MORE.forEach(function(m){h+='<button class="nav'+(cur==m[0]?' on':'')+'" data-go="'+m[0]+'">'+ico(m[2])+'<span>'+m[1]+'</span></button>';});
 h+='<button class="btn cta" id="newpost">Gönderi oluştur</button>';
 $('side').innerHTML=h;
-var q=[['akis','Akış','home'],['ara','Ara','search'],['kitaplar','Kitaplar','book'],['bildirimler','Bildirim','bell'],['profil','Profil','user']];
+var q=[['akis','Akış','home'],['ara','Keşfet','search'],['kitaplar','Kitaplık','book'],['profil','Profil','user']];
 var b='';q.forEach(function(m){b+='<button class="'+(cur==m[0]?'on':'')+'" data-go="'+m[0]+'">'+ico(m[2],22)+m[1]+'</button>';});
 b+='<button id="moreb">'+ico('more',22)+'Daha</button>';
 $('bottom').innerHTML=b;
@@ -762,7 +767,7 @@ try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
-<script src="cloud.js?v=37"></script><script>
+<script src="cloud.js?v=38"></script><script>
 (function(){var d=document.documentElement;try{if(localStorage.getItem('kk_dark')=='1')d.classList.add('dark');}catch(_){}
 var sp=document.getElementById('spl');if(sp){var seen=0;try{seen=sessionStorage.getItem('kk_spl');sessionStorage.setItem('kk_spl','1');}catch(_){}if(seen){sp.remove();}else{setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove();},500);},1300);}}
 var sw=null;function vib(n){try{if(localStorage.getItem('kk_hp')=='0')return;}catch(_){}try{if(navigator.vibrate){navigator.vibrate(n||8);return;}}catch(_){}try{if(!sw){sw=document.createElement('label');sw.style.cssText='position:fixed;left:-99px;top:0;opacity:0';sw.innerHTML='<input type="checkbox" switch>';document.body.appendChild(sw);}sw.click();}catch(_){}}
