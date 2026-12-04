@@ -243,7 +243,7 @@ function explore(){
 function saved(){
   var h=top2('Kaydedilenler')+'<h3 style="font-size:17px;margin:6px 0">Kitaplar</h3>';
   var fb=C.books.filter(function(b){return C.favs.indexOf(b.id)>=0;});
-  h+=fb.length?'<div class="grid">'+fb.map(function(b){var nid=null;(KK.cache||[]).forEach(function(x){if(KK.map[x.id]==b.id)nid=x.id;});return '<button class="bc" '+(nid?'data-go="kitap-'+nid+'"':'')+'>'+'<div class="bcv" style="background:'+hcol(b.title)+'">'+E(b.title)+'</div><b>'+E(b.title)+'</b></button>';}).join('')+'</div>':empty('Kaydedilen kitap yok.');
+  h+=fb.length?'<div class="grid">'+fb.map(function(b){var nid=null;(KK.cache||[]).forEach(function(x){if(KK.map[x.id]==b.id)nid=x.id;});return '<button class="bc" '+(nid?'data-go="kitap-'+nid+'"':'')+'>'+(function(){var u0=b.cover||C.cov[b.id]||'',u=/^(https:|data:image\/jpeg;base64,)/.test(u0)?u0:'';return u?'<img class="bcv" src="'+A(u)+'" alt="" loading="lazy" style="object-fit:cover;background:'+hcol(b.title)+'">':'<div class="bcv" style="background:'+hcol(b.title)+'">'+E(b.title)+'</div>';})()+'<b>'+E(b.title)+'</b></button>';}).join('')+'</div>':empty('Kaydedilen kitap yok.');
   h+='<h3 style="font-size:17px;margin:14px 0 6px">Gönderiler</h3>';
   h+=C.savedPosts.length?C.savedPosts.map(function(p){return '<div class="card" style="margin-bottom:8px"><b>'+E(nm(p.user_id))+'</b><div>'+E(p.body)+'</div><button class="link" data-c="save" data-v="'+p.id+'">Kaydı kaldır</button></div>';}).join(''):empty('Kaydedilen gönderi yok.');
   return h;
