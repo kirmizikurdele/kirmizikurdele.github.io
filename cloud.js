@@ -30,7 +30,7 @@ var wrapT=setInterval(function(){if(!(window.KK&&KK.sb&&KK.sb.functions&&KK.sb.f
   Object.defineProperty(KK.sb,'functions',{configurable:true,get:function(){return w;}});},400);
 var BT=[[1000,'👑','Kütüphane'],[500,'🏆','Usta okur'],[100,'🏅','Kitap kurdu'],[50,'📚','Kitapsever'],[10,'📗','Okur'],[1,'🔖','İlk kitap']];
 function topB(id){var n=C.books.filter(function(b){return b.user_id==id&&b.shelf=='okudum';}).length;for(var i=0;i<BT.length;i++)if(n>=BT[i][0])return {i:BT[i][1],t:BT[i][2]};return null;}
-window.__kkMe=me;window.__kkFc=function(){var m=me();return [C.follows.filter(function(x){return x.followee==m;}).length,C.follows.filter(function(x){return x.follower==m;}).length];};window.__kkTopB=function(n){for(var i=0;i<BT.length;i++)if(n>=BT[i][0])return {i:BT[i][1],t:BT[i][2]};return null;};
+window.__kkMe=me;window.__kkClub=function(){var k=myClubs()[0];return k?k.name:'';};window.__kkFc=function(){var m=me();return [C.follows.filter(function(x){return x.followee==m;}).length,C.follows.filter(function(x){return x.follower==m;}).length];};window.__kkTopB=function(n){for(var i=0;i<BT.length;i++)if(n>=BT[i][0])return {i:BT[i][1],t:BT[i][2]};return null;};
 function NL(id,t){var tb=topB(id);return '<button class="link" data-c="rpgo" data-v="'+id+'" style="font:inherit;font-weight:700;padding:0;text-decoration:none;color:inherit;text-align:left">'+E(t||nm(id))+'</button>'+(tb?'<span title="'+tb.t+'" style="font-size:13px"> '+tb.i+'</span>':'');}
 var BR=[];function breg(t,a){var k=t+'|'+(a||''),i=-1;BR.forEach(function(x,j){if(x.k==k)i=j;});if(i<0){BR.push({k:k,t:t,a:a||''});i=BR.length-1;}return i;}
 window.__kkBk=breg;
