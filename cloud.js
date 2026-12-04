@@ -215,7 +215,7 @@ function readers(){
 }
 function collectionsPage(){
   var mine=C.cols.filter(function(c){return c.user_id==me();}),bs=myBooks();
-  var h=top2('Koleksiyonlar')+'<div class="card"><div style="display:flex;gap:8px"><input type="text" id="cn" maxlength="60" placeholder="Yeni koleksiyon adı (ör. Sınıfla okunacaklar)"><button class="btn" data-c="colnew" style="white-space:nowrap">Oluştur</button></div></div>';
+  var h=top2('Koleksiyonlar')+'<div class="card"><div style="display:flex;gap:8px"><input type="text" id="cn" maxlength="60" placeholder="Koleksiyon adı…"><button class="btn" data-c="colnew" style="white-space:nowrap">Oluştur</button></div></div>';
   h+=mine.map(function(c){var its=C.items.filter(function(x){return x.collection_id==c.id;}).map(function(x){return bs.filter(function(b){return b.id==x.book_id;})[0];}).filter(Boolean);
     var rest=bs.filter(function(b){return !its.some(function(x){return x.id==b.id;});});
     return '<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><h3 style="font-size:17px">'+E(c.name)+'</h3><button class="link" data-c="coldel" data-v="'+c.id+'">Sil</button></div>'
