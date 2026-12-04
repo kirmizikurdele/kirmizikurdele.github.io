@@ -822,7 +822,7 @@ try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
-<script src="cloud.js?v=48"></script><script>
+<script src="cloud.js?v=49"></script><script>
 (function(){var d=document.documentElement;try{if(localStorage.getItem('kk_dark')=='1')d.classList.add('dark');}catch(_){}
 var sp=document.getElementById('spl');if(sp){var seen=0;try{seen=sessionStorage.getItem('kk_spl');sessionStorage.setItem('kk_spl','1');}catch(_){}if(seen){sp.remove();}else{setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove();},500);},1300);}}
 var sw=null;function vib(n){try{if(localStorage.getItem('kk_hp')=='0')return;}catch(_){}try{if(navigator.vibrate){navigator.vibrate(n||8);return;}}catch(_){}try{if(!sw){sw=document.createElement('label');sw.style.cssText='position:fixed;left:-99px;top:0;opacity:0';sw.innerHTML='<input type="checkbox" switch>';document.body.appendChild(sw);}sw.click();}catch(_){}}

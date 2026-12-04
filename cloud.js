@@ -367,7 +367,7 @@ function enter(){
   if(!on())return;var id=hash();
   if(!(id=='akis'||PAGES[id]||id=='ayarlar'||/^kitap-/.test(id)||id=='profil')){rightPanel();return;}
   draw();
-  if(Date.now()-last>3000){last=Date.now();pull().then(function(){draw();});}
+  if(Date.now()-last>3000){last=Date.now();pull().then(function(){if((id=='profil'||/^kitap-/.test(id))&&!window.__kkFirst){window.__kkFirst=1;try{R0.apply(window,[]);}catch(e){}}draw();});}
 }
 var R0=window.route;
 window.route=function(){var r=R0.apply(this,arguments);try{enter();}catch(e){}return r;};
