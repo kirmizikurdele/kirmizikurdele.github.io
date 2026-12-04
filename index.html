@@ -173,6 +173,12 @@ html.dark{filter:invert(1) hue-rotate(180deg);background:#DEDFFB}html.dark img,h
 .pftb button{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;font:600 13.5px var(--serif)!important;color:#7A7FA6;padding:10px 4px!important;flex:1 1 auto!important;white-space:nowrap}
 .pftb button.on{color:#1F2F6B!important;border-bottom:2px solid #C9A24B!important}
 .pfi button{background:linear-gradient(180deg,rgba(255,240,185,.9),rgba(224,184,90,.65))!important;color:#5A3E08!important}
+</style><style id="kk11">
+.tpc{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(31,47,107,.1);padding:12px 4px;font:inherit;color:inherit}
+.tpc b{font:700 14px var(--serif);color:#C9A24B;width:18px;padding-top:3px}.tpc h4{font:700 18px var(--serif);color:#1F2F6B;margin:0}.tpc small{display:block;color:#7A7FA6;font-size:13px;margin-top:3px}
+.rcs{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}.rcd{flex:none;width:150px;padding:16px 10px 12px;border-radius:22px;background:rgba(255,253,246,.75);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(120,90,30,.12);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.rcd b{font:700 15px var(--sans);color:#1F2F6B}.rcd .btn{width:100%}
+.mgr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mgr button{padding:15px 8px;border-radius:18px;background:rgba(255,253,246,.75);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(120,90,30,.1);font:700 15px var(--serif);color:#1F2F6B}
 </style></head>
 <body><div id="spl"><img src="logo.png" alt=""><b>KIRMIZI KURDELE</b><i>Okuyoruz, çünkü öğretiyoruz.</i></div>
 
@@ -530,7 +536,7 @@ function kaydedilenler(){var ps=[];if(S.posts){['own','fol'].forEach(function(t)
 var fb=ld('favb',[]),bs=books().filter(function(b){return fb.indexOf(b.id)>=0;});
 var h=top('Kaydedilenler')+'<h3 style="font-size:17px;margin:6px 0">Kitaplar</h3>'+(bs.length?'<div class="grid">'+bs.map(function(b){return '<button class="bc" data-go="kitap-'+b.id+'">'+cover(b,'bcv')+'<b>'+esc(b.t)+'</b></button>';}).join('')+'</div>':'<div class="card small">Kaydedilen kitap yok.</div>');
 h+='<h3 style="font-size:17px;margin:14px 0 6px">Gönderiler</h3>'+(ps.length?ps.map(function(x){return '<div class="card" style="margin-bottom:8px"><b>'+esc(x[0].n)+'</b><div>'+esc(x[0].x)+'</div></div>';}).join(''):'<div class="card small">Kaydedilen gönderi yok. Bu oturumdaki kayıtlar sayfa yenilenince sıfırlanır.</div>');return h;}
-function ara(){return top('Ara')+'<input type="text" id="aq" placeholder="Kitaplığında kitap ya da yazar ara…"><div id="ares" style="margin-top:12px"></div>';}
+function ara(){return top('Keşfet')+'<input type="text" id="aq" placeholder="Aklından neler geçiyor?"><div id="ares" style="margin-top:12px"></div>';}
 function aresult(q){var r=$('ares');if(!r)return;if(!q){r.innerHTML='';return;}var bs=books().filter(function(b){return(b.t+' '+b.a).toLowerCase().indexOf(q.toLowerCase())>=0;});r.innerHTML=bs.length?bs.map(function(b){return '<button class="bk nav" style="width:100%;text-align:left" data-go="kitap-'+b.id+'">'+cover(b)+'<div><b>'+esc(b.t)+'</b><div class="small">'+esc(b.a)+'</div></div></button>';}).join(''):'<div class="card small">Kitaplığında eşleşme yok.</div>';}
 function hikayeler(){return top('Hikâyeler')+'<p style="margin:0 0 10px">Okul kütüphanesinden kısa okuma önerileri.</p>'+[['Küçük Bir Kurdele','Bir sınıfın ilk gün hikâyesi','5 dk'],['Kütüphanedeki Gizli Raf','Bir çocuğun en sevdiği köşe','7 dk'],['Nöbet Çayı','Öğretmenler odasından bir sahne','4 dk']].map(function(s){return '<div class="card" style="margin-bottom:10px"><b>'+s[0]+'</b><div class="small">'+s[1]+' · '+s[2]+'</div></div>';}).join('')+'<button class="btn ghost" data-go="kitaplar">Kitaplığıma git</button>';}
 function kulupler(){var f=ld('kul',{});return top('Kulüpler')+[['Sınıf Öğretmenleri Okuma Kulübü','Ayda bir kitap, bir çay',42],['Çocuk Edebiyatı Meraklıları','Çocuk kitapları üzerine sohbet',31],['Klasikler Kulübü','Dünya edebiyatından seçmeler',18]].map(function(k,i){return '<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><div style="flex:1"><b>'+k[0]+'</b><div class="small">'+k[1]+' · '+k[2]+' üye</div></div><button class="btn'+(f[i]?' ghost':'')+'" data-x="kul" data-v="'+i+'">'+(f[i]?'Üyesin':'Katıl')+'</button></div>';}).join('')+'<div class="small">Örnek kulüpler gösteriliyor.</div>';}
@@ -776,7 +782,7 @@ try{KK.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(
 if(window.supabase)init();
 else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.async=true;sc.onload=init;sc.onerror=function(){};document.head.appendChild(sc);}
 })();</script>
-<script src="cloud.js?v=38"></script><script>
+<script src="cloud.js?v=39"></script><script>
 (function(){var d=document.documentElement;try{if(localStorage.getItem('kk_dark')=='1')d.classList.add('dark');}catch(_){}
 var sp=document.getElementById('spl');if(sp){var seen=0;try{seen=sessionStorage.getItem('kk_spl');sessionStorage.setItem('kk_spl','1');}catch(_){}if(seen){sp.remove();}else{setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove();},500);},1300);}}
 var sw=null;function vib(n){try{if(localStorage.getItem('kk_hp')=='0')return;}catch(_){}try{if(navigator.vibrate){navigator.vibrate(n||8);return;}}catch(_){}try{if(!sw){sw=document.createElement('label');sw.style.cssText='position:fixed;left:-99px;top:0;opacity:0';sw.innerHTML='<input type="checkbox" switch>';document.body.appendChild(sw);}sw.click();}catch(_){}}
