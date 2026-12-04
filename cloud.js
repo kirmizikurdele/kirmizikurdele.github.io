@@ -321,7 +321,8 @@ function rightPanel(){
    +'<div class="card"><h3 style="font-size:16px">Bu ayın ortak kitabı</h3>'+(o&&o.t?'<div class="bk" style="margin-top:8px">'+cv(o.t)+'<div><b>'+E(o.t)+'</b><div class="small">'+C.join.length+' öğretmen okuyor</div></div></div>':'<div class="small" style="margin-top:6px">Henüz seçilmedi.</div>')+'</div>'
    +'<div class="card"><h3 style="font-size:16px">Yaklaşan etkinlik</h3>'+(ev?'<div style="margin-top:6px"><b>'+E(ev.title)+'</b><div class="small">'+E(ev.event_date||'')+(ev.note?' · '+E(ev.note):'')+'</div></div>':'<div class="small" style="margin-top:6px">Yaklaşan etkinlik yok.</div>')+'</div>';
 }
-function draw(){
+var KPD=0;setInterval(function(){if(KPD&&!window.__kkDrag){KPD=0;draw();}},800);
+function draw(){if(window.__kkDrag){KPD=1;return;}
   if(!on())return;var id=hash(),col=$$('col');if(!col)return;
   if(id=='akis'){var q0=$$('q'),qv=q0?q0.value:'';var mq=$$('mq');col.innerHTML=window.akis();var q1=$$('q');if(q1)q1.value=qv;}
   else if(PAGES[id]){var keep={};['aq','cl_n','cl_d','mi','e_t','e_d','e_n','r_t','r_x','cn','o_t','o_a'].forEach(function(k){var e=$$(k);if(e)keep[k]=e.value;});
