@@ -80,7 +80,7 @@ async function pull(){
   try{localStorage.setItem('kk_cols',JSON.stringify(C.cols.filter(function(c){return c.user_id==me();}).map(function(c){return{id:String(c.id),n:c.name,b:[]};})));
     localStorage.setItem('kk_rep',JSON.stringify(C.reps.filter(function(r){return r.user_id==me();}).map(function(r){return{id:r.id,t:r.title,x:r.body,d:r.created_at};})));
     localStorage.setItem('kk_paylas',String(((S.posts&&S.posts.own)||[]).filter(function(p){return p.uid==me();}).length));}catch(e){}
-  C.t=Date.now();
+  C.t=Date.now();setTimeout(kkFill,1200);
 }
 async function fn(kind,fields){
   var r=await KK.sb.functions.invoke('gonderi-ekle',{body:{kind:kind,fields:fields}});
@@ -135,6 +135,33 @@ var GBK='AIzaSyD1wMEFzDxt9Mzvv_UJwz8Ww8hRoUaJx2Q';C.cov=C.cov||{};C.covT=C.covT|
 function fillCovers(list){var need=list.filter(function(b){return !b.cover&&!C.cov[b.id]&&!C.covT[b.id];}).slice(0,12);if(!need.length)return;
   need.forEach(function(b){C.covT[b.id]=1;});
   Promise.all(need.map(function(b){return fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GBK+'&q='+encodeURIComponent('intitle:'+b.title+(b.author?' inauthor:'+String(b.author).split(',')[0]:''))).then(function(r){return r.json();}).then(function(j){var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];if(it)C.cov[b.id]=it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');}).catch(function(){});})).then(function(){if(need.some(function(b){return C.cov[b.id];})&&(UI.rp||UI.bk!=null))draw();});}
+var KFR=0;
+async function kkFind(t,a){
+  try{var j=await (await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GBK+'&q='+encodeURIComponent('intitle:'+t+(a?' inauthor:'+String(a).split(',')[0]:'')))).json();
+    var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];
+    if(it)return it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');}catch(e){}
+  try{var j2=await (await fetch('https://openlibrary.org/search.json?limit=5&fields=cover_i&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(String(a).split(',')[0]):''))).json();
+    var d=(j2.docs||[]).filter(function(x){return x.cover_i;})[0];if(d)return 'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg';}catch(e){}
+  return '';
+}
+async function kkFill(){
+  if(KFR||!on())return;KFR=1;
+  try{
+    var m=me();
+    var need=C.books.filter(function(b){return b.title&&!b.cover&&!C.cov[b.id]&&!C.covT[b.id];}).sort(function(x,y){return (y.user_id==m)-(x.user_id==m);}).slice(0,40);
+    var changed=0;
+    for(var i=0;i<need.length;i++){
+      var b=need[i];C.covT[b.id]=1;
+      var u=await kkFind(b.title,b.author);
+      if(u){C.cov[b.id]=u;changed++;
+        if(b.user_id==m){try{await KK.sb.from('books').update({cover:u}).eq('id',b.id);b.cover=u;}catch(e){}}
+        if(changed%4==0){try{draw();}catch(e){}}}
+      await new Promise(function(r){setTimeout(r,350);});
+    }
+    if(changed){try{draw();}catch(e){}}
+  }catch(e){}
+  KFR=0;
+}
 C.cv2=C.cv2||{};
 window.__kkCovFor=function(t,a){t=String(t||'');var k=t.toLowerCase(),r='';
   C.books.forEach(function(x){if(!r&&String(x.title).toLowerCase()==k&&/^(https:|data:image\/jpeg;base64,)/.test(x.cover||''))r=x.cover;});
