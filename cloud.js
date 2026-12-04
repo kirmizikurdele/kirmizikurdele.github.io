@@ -136,7 +136,10 @@ function fillCovers(list){var need=list.filter(function(b){return !b.cover&&!C.c
   need.forEach(function(b){C.covT[b.id]=1;});
   Promise.all(need.map(function(b){return fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GBK+'&q='+encodeURIComponent('intitle:'+b.title+(b.author?' inauthor:'+String(b.author).split(',')[0]:''))).then(function(r){return r.json();}).then(function(j){var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];if(it)C.cov[b.id]=it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');}).catch(function(){});})).then(function(){if(need.some(function(b){return C.cov[b.id];})&&(UI.rp||UI.bk!=null))draw();});}
 var KFR=0;
+var KKC={'bülbül':'https://covers.openlibrary.org/b/id/8314147-M.jpg','taş kâğıt makas':'taskagitmakas','akhilleus\'un şarkısı':'akhilleus','yılanı öldürseler':'yilani','kya\'nın şarkı söylediği yer':'kya','orta zekâlılar cenneti':'livaneli','hamnet':'hamnet','toprak ana':'toprakana','sus ey nefsim!':'susey','bir çift yürek':'bircift','altı harfli bir tatlı':'alti'};
+function kkKnown(t){var k=String(t||'').toLowerCase().replace(/[\u2019\u2018`\u00b4]/g,"'").trim(),v=KKC[k];if(!v)return '';return /^https:/.test(v)?v:'https://kirmizikurdele.github.io/kapaklar/'+v+'.jpg';}
 async function kkFind(t,a){
+  var kn=kkKnown(t);if(kn)return kn;
   try{var j=await (await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&key='+GBK+'&q='+encodeURIComponent('intitle:'+t+(a?' inauthor:'+String(a).split(',')[0]:'')))).json();
     var it=(j.items||[]).filter(function(i){return i.volumeInfo&&i.volumeInfo.imageLinks;})[0];
     if(it)return it.volumeInfo.imageLinks.thumbnail.replace('http:','https:');}catch(e){}
