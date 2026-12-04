@@ -220,8 +220,14 @@ function saved(){
 }
 function noteText(t){t=String(t||'');var best=null;C.profiles.forEach(function(p){var d=p.display_name||'';if(d&&t.indexOf(d)===0&&(!best||d.length>best.display_name.length))best=p;});
   if(!best)return E(t);return '<button class="link" data-c="rpgo" data-v="'+best.id+'" style="font:inherit;font-weight:700;padding:0">'+E(best.display_name)+'</button>'+E(t.slice(best.display_name.length));}
+function dayK(i){return String(i||'').slice(0,10);}
+function grpL(i){var d=(Date.now()-Date.parse(i))/864e5;return d<1?'Bugün':d<7?'Bu hafta':'Daha önce';}
 function notes(){
-  var h=top2('Bildirimler')+(C.notes.length?C.notes.map(function(n){return '<div class="card" style="margin-bottom:8px">'+noteText(n.text)+' <span class="small">'+ago(n.created_at)+(n.read?'':' · yeni')+'</span></div>';}).join(''):empty('Henüz bildirimin yok.'));
+  var g=[],last=null;C.notes.forEach(function(n){var k=String(n.text||'');if(last&&last.k==k&&last.d==dayK(n.created_at)){last.c++;if(!n.read)last.un=1;}else{last={k:k,n:n,c:1,d:dayK(n.created_at),un:n.read?0:1};g.push(last);}});
+  var h=top2('Bildirimler'),cur='';
+  if(!g.length)h+=empty('Henüz bildirimin yok.');
+  g.forEach(function(x){var lb=grpL(x.n.created_at);if(lb!=cur){cur=lb;h+='<div class="ngh">'+lb+'</div>';}
+    h+='<div class="card nt">'+(x.un?'<i class="nd"></i>':'')+'<div>'+noteText(x.n.text)+(x.c>1?' <b class="nx">×'+x.c+'</b>':'')+'<small>'+ago(x.n.created_at)+'</small></div></div>';});
   if(C.notes.some(function(n){return !n.read;})&&!UI.marking){UI.marking=1;KK.sb.from('notifications').update({read:true}).eq('read',false).then(function(){UI.marking=0;C.notes.forEach(function(n){n.read=true;});},function(){UI.marking=0;});}
   return h;
 }
@@ -259,7 +265,9 @@ function events(){
   return h;
 }
 function searchHTML(t){
-  t=String(t||'').trim().toLocaleLowerCase('tr');if(!t)return '';var out='';
+  t=String(t||'').trim().toLocaleLowerCase('tr');if(!t){var sg='<div class="ngh">Okurlar</div>';var pp=C.profiles.filter(function(p){return p.id!=me();}).slice(0,5);sg+=pp.length?pp.map(function(p,i){return '<div class="card nt" style="align-items:center">'+NL(p.id,p.display_name)+'</div>';}).join(''):'<div class="small" style="padding:6px">Henüz başka okur yok.</div>';
+  sg+='<div class="ngh">Kulüpler</div>'+(C.clubs.length?C.clubs.slice(0,4).map(function(k){return '<button class="card nt" data-go="kulupler" style="width:100%;text-align:left"><div><b>'+E(k.name)+'</b><small>'+E(k.description||'')+'</small></div></button>';}).join(''):'<div class="small" style="padding:6px">Henüz kulüp yok.</div>');
+  sg+='<div class="ngh">Daha fazla</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+[['okurlar','Okurlar'],['kitap-kesifleri','Kitap Keşifleri'],['koleksiyonlar','Koleksiyonlar'],['hikayeler','Hikâyeler'],['kulupler','Kulüpler'],['kaydedilenler','Kaydedilenler']].map(function(m){return '<button class="chip" data-go="'+m[0]+'">'+m[1]+'</button>';}).join('')+'</div>';return sg;}var out='';
   var bs={};C.books.forEach(function(b){if((b.title+' '+(b.author||'')).toLocaleLowerCase('tr').indexOf(t)>=0)bs[(b.title+'|'+(b.author||'')).toLowerCase()]=b;});
   var bl=Object.keys(bs).slice(0,10).map(function(k){return bs[k];});
   var ps=C.profiles.filter(function(p){return String(p.display_name).toLocaleLowerCase('tr').indexOf(t)>=0;}).slice(0,8);
