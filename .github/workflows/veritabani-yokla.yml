@@ -1,0 +1,25 @@
+# Supabase ucretsiz planda kullanilmayan projeyi durduruyor; bu gorev veritabanini gunde iki kez yalnizca okur.
+name: Veritabanini uyanik tut
+on:
+  schedule:
+    - cron: '17 5 * * *'
+    - cron: '43 16 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/veritabani-yokla.yml']
+permissions: {}
+jobs:
+  yokla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Veritabanini oku
+        env:
+          URL: https://qlfgsbopnyiebiucrcrb.supabase.co
+          KEY: sb_publishable_Pq-VLAppyMDEhqFASSzQZQ_7FqHd577
+        run: |
+          for t in books posts profiles clubs events; do
+            kod=$(curl -sS -o /dev/null -w '%{http_code}' --retry 4 --retry-delay 15 --retry-all-errors -H "apikey: $KEY" "$URL/rest/v1/$t?select=id&limit=1")
+            echo "$t: $kod"
+            [ "$kod" = 200 ] || { echo "::error::Veritabani yanit vermedi. Supabase panelinde proje durmus olabilir."; exit 1; }
+          done
