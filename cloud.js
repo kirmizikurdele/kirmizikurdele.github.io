@@ -513,7 +513,10 @@ function ktWait(v){var e=document.getElementById('ktw');if(!v){if(e)e.remove();r
 function ktIn(){clearTimeout(KT.t);var d=document.documentElement;if(d.classList.contains('dark')){KT.dk=1;d.classList.remove('dark');}document.body.classList.add('klo');ktSide();}
 function ktOut(kill){ktWait(0);if(!KT.h)return;var h=KT.h,was=ktShown();document.body.classList.remove('klo');if(KT.dk){KT.dk=0;try{if(localStorage.getItem('kk_dark')=='1')document.documentElement.classList.add('dark');}catch(e){}}
   if(kill)h.close();else if(was)h.hide();if(window.KKLib.active()!==h){KT.h=null;return;}clearTimeout(KT.t);KT.t=setTimeout(function(){if(KT.h===h&&!ktShown()){h.close();KT.h=null;}},180000);}
-function ktPref(v){try{if(v){localStorage.setItem('kk_gor',v);}return localStorage.getItem('kk_gor')||'kut';}catch(e){return v||'kut';}}
+var KV='kut';try{localStorage.removeItem('kk_gor');}catch(e){}
+function ktPref(v){if(v)KV=v;return KV;}
+/* sekmeye her basışta kütüphane açılır; liste yalnızca o an için */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#bottom [data-go="kitaplar"],#side [data-go="kitaplar"]');if(!b)return;KV='kut';KT.bad=0;if(hash()=='kitaplar')setTimeout(ktSync,0);},true);
 window.__kut=async function(){
   if(KT.sb)return;KT.sb=1;KT.bad=0;ktPref('kut');
   try{
@@ -524,7 +527,7 @@ window.__kut=async function(){
     if(KT.h){if(!ktShown()){KT.h.show();ktIn();}KT.h.refresh(d.b,d.o);return;}
     if(!window.KKLib)ktWait(1);
     await ktLoad();
-    if(hash()!='kitaplar'||(me()||null)!==who||ktPref()!='kut')return;
+    if((me()||null)!==who){setTimeout(ktSync,60);return;}if(hash()!='kitaplar'||ktPref()!='kut')return;
     d=ktData();KT.who=who;
     KT.h=window.KKLib.open({books:d.b,others:d.o,base:'kut/',
       onAdd:function(r){var f=window.__kk&&window.__kk.addBook;if(!f||!f({t:r.t,a:r.a||'',g:r.g||'',st:'okuyacagim',cover:r.cover||''}))return false;var n=ktN(r.t);return (window.__bk()||[]).filter(function(b){return ktN(b.t)==n;})[0]||true;},
@@ -539,11 +542,11 @@ window.__kut=async function(){
   }catch(e){KT.bad=1;toast('Kütüphane açılamadı. İnternetini kontrol edip tekrar dene.');}
   finally{ktWait(0);KT.sb=0;}
 };
-/* Kitaplık sekmesi kütüphaneyle açılır; "Liste" seçilirse o görünüm hatırlanır */
+/* Kitaplık sekmesi kütüphaneyle açılır; "Liste" yalnızca o ziyaret için geçerlidir */
 function ktHas(){try{return Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);});}catch(e){return false;}}
 var ktT0=Date.now();
 function ktSync(){
-  if(hash()!='kitaplar'){if(KT.h&&ktShown())ktOut();else ktWait(0);return;}
+  if(hash()!='kitaplar'){if(!/^kitap-/.test(hash()))KV='kut';if(KT.h&&ktShown())ktOut();else ktWait(0);return;}
   if(ktPref()!='kut'||KT.bad)return;
   if(!on()&&ktHas()&&Date.now()-ktT0<9000){ktWait(1);setTimeout(ktSync,250);return;}
   window.__kut();
