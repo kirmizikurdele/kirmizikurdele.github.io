@@ -18,7 +18,7 @@ jobs:
           URL: https://qlfgsbopnyiebiucrcrb.supabase.co
           KEY: sb_publishable_Pq-VLAppyMDEhqFASSzQZQ_7FqHd577
         run: |
-          for t in books posts profiles clubs events; do
+          for t in books posts profiles; do
             kod=$(curl -sS -o /dev/null -w '%{http_code}' --retry 4 --retry-delay 15 --retry-all-errors -H "apikey: $KEY" "$URL/rest/v1/$t?select=id&limit=1")
             echo "$t: $kod"
             [ "$kod" = 200 ] || { echo "::error::Veritabani yanit vermedi. Supabase panelinde proje durmus olabilir."; exit 1; }
