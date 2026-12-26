@@ -486,4 +486,30 @@ document.addEventListener('click',function(e){var w=e.target.closest&&e.target.c
   },{passive:true});
   var st=document.createElement('style');st.textContent='@keyframes kkspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);
 })();
+/* Büyülü Kütüphane: herkes yalnızca kendi kitaplarını görür */
+var KTL=null;
+function ktLoad(){return KTL||(KTL=new Promise(function(ok,no){if(window.KKLib)return ok();var s=document.createElement('script');s.src='kut/kutuphane.js?v=1';s.onload=function(){window.KKLib?ok():no();};s.onerror=function(){KTL=null;s.remove();no();};document.head.appendChild(s);}));}
+function ktN(t){return String(t||'').toLocaleLowerCase('tr').replace(/[\u2019\u2018`\u00b4]/g,"'").replace(/\s+/g,' ').trim();}
+window.__kut=async function(){
+  if(window.__kutB)return;window.__kutB=1;
+  try{
+    var who=me()||null,ok=function(u){return /^(https:|data:image\/)/.test(u||'')?u:'';};
+    if(on()&&!C.books.length){try{await Promise.race([pull(),new Promise(function(r){setTimeout(r,4000);})]);}catch(e){}}
+    await ktLoad();
+    if((me()||null)!==who)return;
+    var ps=who?((S.posts&&S.posts.own)||[]).filter(function(p){return p.uid==who&&p.k=='alinti'&&p.x;}):[];
+    var bs=(window.__bk()||[]).map(function(b){var k=ktN(b.t);return {id:b.id,t:b.t,a:b.a,g:b.g,st:b.st,r:b.r,c:b.c,cover:ok(b.cover)||kkKnown(b.t)||ok(C.cov[KK.map&&KK.map[b.id]]),q:ps.filter(function(p){return ktN(p.bt)==k;}).map(function(p){return p.x;})};});
+    var ot={};if(who)C.books.forEach(function(b){if(b.user_id==who||b.shelf!='okudum'||!b.title)return;var k=ktN(b.title),e=ot[k]||(ot[k]={t:b.title,a:b.author||'',g:b.genre||'',cover:'',n:0,u:{}});if(!e.u[b.user_id]){e.u[b.user_id]=1;e.n++;}e.cover=e.cover||ok(b.cover)||ok(C.cov[b.id]);});
+    var hc=function(){window.KKLib.close();};
+    window.KKLib.open({books:bs,base:'kut/',
+      others:Object.keys(ot).map(function(k){var e=ot[k];return {t:e.t,a:e.a,g:e.g,cover:e.cover||kkKnown(e.t),n:e.n};}),
+      onAdd:function(r){var f=window.__kk&&window.__kk.addBook;return f?!!f({t:r.t,a:r.a||'',g:r.g||'',st:'okuyacagim',cover:r.cover||''}):false;},
+      onPage:function(id){location.hash='kitap-'+id;},
+      onNew:function(){setTimeout(function(){var b=document.querySelector('[data-x="kadd"]');if(b)b.click();},80);},
+      onClose:function(){window.removeEventListener('hashchange',hc);if(hash().replace('#','')=='kitaplar')try{window.route();}catch(e){}},
+      onFail:function(){window.removeEventListener('hashchange',hc);if(window.kkPlay)window.kkPlay();}});
+    if(document.getElementById('kl'))window.addEventListener('hashchange',hc);
+  }catch(e){toast('Kütüphane açılamadı. İnternetini kontrol edip tekrar dene.');}
+  finally{window.__kutB=0;}
+};
 })();
