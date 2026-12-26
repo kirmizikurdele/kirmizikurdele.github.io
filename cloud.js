@@ -488,12 +488,13 @@ document.addEventListener('click',function(e){var w=e.target.closest&&e.target.c
 })();
 /* Büyülü Kütüphane: herkes yalnızca kendi kitaplarını görür */
 var KTL=null;
-function ktLoad(){return KTL||(KTL=new Promise(function(ok,no){if(window.KKLib)return ok();var s=document.createElement('script');s.src='kut/kutuphane.js?v=4';s.onload=function(){window.KKLib?ok():no();};s.onerror=function(){KTL=null;s.remove();no();};document.head.appendChild(s);}));}
+function ktLoad(){return KTL||(KTL=new Promise(function(ok,no){if(window.KKLib)return ok();var s=document.createElement('script');s.src='kut/kutuphane.js?v=5';s.onload=function(){window.KKLib?ok():no();};s.onerror=function(){KTL=null;s.remove();no();};document.head.appendChild(s);}));}
 function ktN(t){return String(t||'').toLocaleLowerCase('tr').replace(/[\u2019\u2018`\u00b4]/g,"'").replace(/\s+/g,' ').trim();}
 /* 3B çizim yalnızca izin veren adreslerden resim alabilir; izin vermeyen kapaklar wsrv.nl resim aracısından geçer */
 function ktCov(u){u=String(u||'');if(!u)return [];if(/^data:/.test(u))return [{u:u}];
   var px=function(x,o){return 'https://wsrv.nl/?url='+encodeURIComponent(x)+(o||'')+'&output=jpg&q=88';},up='&w=480&sharp=1';
   var g=/^https:\/\/books\.google\.[^\/]+\/books\/.*[?&]id=([\w-]+)/.exec(u);
+  if(g&&g[1]=='QhlOAAAAMAAJ')return [{u:'https://kirmizikurdele.github.io/kapaklar/yilani.jpg'}]; /* Google'daki kopya kapaksız kütüphane cildi */
   if(g)return [{u:px('https://books.google.com/books/publisher/content/images/frontcover/'+g[1]+'?fife=w480-h720&source=gbs_api'),min:300},{u:px('https://books.google.com/books/content?id='+g[1]+'&printsec=frontcover&img=1&zoom=1',up)}];
   if(/^https:\/\/(covers\.openlibrary\.org|kirmizikurdele\.github\.io)\//.test(u))return [{u:u},{u:px(u,up)}];
   return [{u:px(u,up)},{u:u}];}
